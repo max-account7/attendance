@@ -21,13 +21,24 @@ input:focus{border-color:var(--ac)}label{font-size:13px;color:var(--mut)}
   <button class=btn id=go onclick=submit()>Sign in</button>
  </div>
 </div>
+<div id=doc class=hide>
+ <div class=hd><div><b style="font-size:20px">Doctor</b><div class=mut id=dwho style="font-size:13px"></div></div><div class=av id=dav></div></div>
+ <div id=dlist></div>
+ <div id=live class=hide>
+  <div class=card style="text-align:center"><b id=lt style="font-size:17px"></b><div class=mut style="font-size:13px;margin-bottom:12px">Students scan with the phone camera. Code refreshes every 10 s.</div><canvas id=qr style="background:#fff;border-radius:16px;padding:10px;max-width:100%"></canvas></div>
+  <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between"><b>Students</b><span class="pill ok" id=cnt></span></div><div id=rows style="margin-top:10px"></div></div>
+  <button class="btn r" style="margin-top:12px" onclick=endS()>End lecture</button>
+ </div>
+ <button class="btn g" style="margin-top:14px" onclick=out()>Sign out</button>
+</div>
 <div id=app class=hide>
+ <div id=res class=hide></div>
  <div class=hd><div><b style="font-size:20px">My attendance</b><div class=mut id=who style="font-size:13px"></div></div><div class=av id=av></div></div>
  <div class="card hero"><div style="font-size:13px;opacity:.85">Signed in successfully</div><b style="font-size:18px">Welcome</b></div>
  <h3 style="margin-bottom:10px">My courses</h3><div id=courses></div>
  <button class="btn g" style="margin-top:14px" onclick=out()>Sign out</button>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <script>
 const sb=supabase.createClient('https://tdezprhsmpjbpxwibtmp.supabase.co','sb_publishable_8K3k6oNEer2D6LkWyKJKTA_VMlWMrgK');
 let m='login';const $=i=>document.getElementById(i);
@@ -41,13 +52,33 @@ async function submit(){
   if(r.error)$('err').textContent=/database|invalid/i.test(r.error.message)?'Wrong ID or code, or the code was already used':r.error.message}
  else{r=await sb.auth.signInWithPassword({email:mail(id),password:pw});if(r.error)$('err').textContent='Wrong ID or password'}
  $('go').disabled=false;if(!r.error)load()}
+let SID=null,T1=null,T2=null;
 async function load(){
  const {data:{session}}=await sb.auth.getSession();if(!session)return;
- const {data:p}=await sb.from('profiles').select('full_name,university_id').eq('id',session.user.id).single();
+ const {data:p}=await sb.from('profiles').select('full_name,university_id,role').eq('id',session.user.id).single();
+ const n=p?p.full_name:'';const ini=n.split(' ').map(w=>w[0]).slice(0,2).join('');
+ $('auth').className='hide';
+ if(p&&p.role=='doctor'){$('doc').className='';$('dwho').textContent=n;$('dav').textContent=ini;
+  const {data:c}=await sb.from('courses').select('id,code,name').eq('doctor_id',session.user.id).order('code');
+  $('dlist').innerHTML=(c||[]).map(x=>`<div class="card lec"><div class=ln></div><div style="flex:1"><b>${x.name}</b><div class=mut style="font-size:13px">${x.code}</div></div><button class=btn style="width:auto;padding:10px 14px" onclick="startS('${x.id}','${x.name}')">Start</button></div>`).join('')||'<div class=mut>No courses assigned</div>';return}
+ $('app').className='';
+ const q=new URLSearchParams(location.search);
+ if(q.get('s')&&q.get('t')){const {error}=await sb.rpc('mark_attendance',{p_session:q.get('s'),p_token:q.get('t')});
+  history.replaceState(null,'',location.pathname);
+  const r=$('res');r.className='card hero';r.innerHTML=error?'<b style="font-size:18px">Not recorded</b><div style="opacity:.9;font-size:14px;margin-top:4px">'+(/expired|invalid/i.test(error.message)?'The code expired. Scan the screen again.':'This lecture is closed or not yours.')+'</div>':'<b style="font-size:18px">Attendance recorded &#10003;</b>'}
  const {data:c}=await sb.from('courses').select('code,name').order('code');
- $('auth').className='hide';$('app').className='';
- const n=p?p.full_name:'';$('who').textContent=n+' · '+(p?p.university_id:'');$('av').textContent=n.split(' ').map(w=>w[0]).slice(0,2).join('');
+ $('who').textContent=n+' · '+(p?p.university_id:'');$('av').textContent=ini;
  $('courses').innerHTML=(c||[]).map(x=>`<div class="card lec"><div class=ln></div><div style="flex:1"><b>${x.name}</b><div class=mut style="font-size:13px">${x.code}</div></div></div>`).join('')}
+async function startS(cid,name){
+ const {data,error}=await sb.rpc('start_session',{p_course:cid});if(error){alert(error.message);return}
+ SID=data;$('dlist').className='hide';$('live').className='';$('lt').textContent=name;
+ await tick();T1=setInterval(tick,10000);T2=setInterval(rows,5000);rows()}
+async function tick(){const {data}=await sb.rpc('current_token',{p_session:SID});if(!data)return;
+ QRCode.toCanvas($('qr'),location.origin+location.pathname+'?s='+SID+'&t='+data,{width:260,margin:1})}
+async function rows(){const {data}=await sb.rpc('session_roster',{p_session:SID});if(!data)return;
+ const pr=data.filter(r=>r.marked_at).length;$('cnt').textContent=pr+' / '+data.length;
+ $('rows').innerHTML=data.map(r=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd)"><span>${r.full_name} <span class=mut style="font-size:12px">${r.university_id}</span></span><span class="pill ${r.marked_at?'ok':'bd'}">${r.marked_at?'Present':'Absent'}</span></div>`).join('')}
+async function endS(){await sb.rpc('end_session',{p_session:SID});clearInterval(T1);clearInterval(T2);location.reload()}
 async function out(){await sb.auth.signOut();location.reload()}
 load();
 </script></body></html>
