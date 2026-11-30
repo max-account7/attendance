@@ -1,0 +1,15 @@
+:root{--bg:#050f0b;--card:#0c1f17;--card2:#12301f;--tx:#e9f7ef;--mut:#7fa592;--ac:#34e89e;--ac2:#b8f35a;--warn:#fbbf24;--bad:#ff6b6b;--bd:#1a3d2c;--btn:linear-gradient(135deg,#34e89e,#b8f35a);--btnt:#04160d;--hero:linear-gradient(135deg,#0a4a35,#0e7a58 50%,#14b8a6)}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--tx);font-family:Inter,system-ui,Segoe UI,Roboto,sans-serif;font-size:15px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px;box-shadow:0 12px 30px #0006}
+.mut{color:var(--mut)}.btn{border:0;background:var(--btn);color:var(--btnt);font-weight:700;border-radius:14px;padding:13px 18px;font-size:15px;width:100%}
+.btn.g{background:var(--card2);color:var(--tx)}.btn.r{background:#ff6b6b;color:#2a0505}
+.pill{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.ok{background:#34e89e22;color:var(--ac)}.wn{background:#fbbf2422;color:var(--warn)}.bd{background:#ff6b6b22;color:var(--bad)}
+.av{width:38px;height:38px;border-radius:50%;background:var(--hero);display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:none;box-shadow:0 0 16px #34e89e44}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--hero);display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;box-shadow:0 0 18px #34e89e55}
+.bar{height:8px;border-radius:9px;background:var(--card2);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--ac),var(--ac2))}.bar i.w{background:var(--warn)}.bar i.b{background:var(--bad)}
+.rw{position:relative;flex:none}.ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--c,#fff) calc(var(--p)*1%),#ffffff22 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--t,10px)),#000 calc(100% - var(--t,10px) + 1px))}
+.rw span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800}
+.qr{background:#fff;padding:12px;border-radius:16px;display:grid;grid-template-columns:repeat(25,1fr);box-shadow:0 0 40px #34e89e50}.qr i{background:#fff}.qr i.k{background:#0a0a0a}
+h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:18px 0 10px}
+.tab{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:#0a1a13ee;border-top:1px solid var(--bd);padding:10px 0 14px}.tab div{text-align:center;font-size:11px;color:var(--mut)}.tab div.a{color:var(--ac)}.tab b{display:block;font-size:20px}

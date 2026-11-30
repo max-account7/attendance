@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Attendance</title>
+<link rel=stylesheet href=base.css>
+<style>
+body{padding:18px 16px 40px;max-width:520px;margin:auto}
+input{width:100%;background:var(--card2);border:1px solid var(--bd);border-radius:14px;padding:14px;color:var(--tx);font-size:15px;margin:6px 0 12px;outline:0}
+input:focus{border-color:var(--ac)}label{font-size:13px;color:var(--mut)}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;margin:6px 0 14px;border:1px solid var(--bd)}.seg b{flex:1;text-align:center;padding:9px;border-radius:10px;font-size:14px;color:var(--mut);cursor:pointer}.seg b.a{background:var(--card2);color:var(--ac)}
+.lec{display:flex;gap:12px;align-items:center;margin-bottom:10px}.ln{width:4px;align-self:stretch;border-radius:4px;background:var(--ac)}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-bottom:8px}.hide{display:none}
+.hero{background:var(--hero);border:0;margin:20px 0}
+</style></head><body>
+<div id=auth>
+ <div style="display:flex;gap:12px;align-items:center;margin:20px 0"><div class=logo>A</div><div><b style="font-size:20px">Attendance</b><div class=mut style="font-size:13px">Radio & TV · 4th year</div></div></div>
+ <div class=seg><b id=tl class=a onclick="mode('login')">Sign in</b><b id=ts onclick="mode('signup')">Create account</b></div>
+ <div class=card>
+  <label>University ID</label><input id=uid inputmode=numeric autocomplete=username>
+  <div id=codebox class=hide><label>Registration code (from your doctor)</label><input id=code autocapitalize=characters></div>
+  <label>Password</label><input id=pw type=password autocomplete=current-password>
+  <div class=err id=err></div>
+  <button class=btn id=go onclick=submit()>Sign in</button>
+ </div>
+</div>
+<div id=app class=hide>
+ <div class=hd><div><b style="font-size:20px">My attendance</b><div class=mut id=who style="font-size:13px"></div></div><div class=av id=av></div></div>
+ <div class="card hero"><div style="font-size:13px;opacity:.85">Signed in successfully</div><b style="font-size:18px">Welcome</b></div>
+ <h3 style="margin-bottom:10px">My courses</h3><div id=courses></div>
+ <button class="btn g" style="margin-top:14px" onclick=out()>Sign out</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb=supabase.createClient('https://tdezprhsmpjbpxwibtmp.supabase.co','sb_publishable_8K3k6oNEer2D6LkWyKJKTA_VMlWMrgK');
+let m='login';const $=i=>document.getElementById(i);
+const mail=id=>id.trim()+'@students.example.com';
+function mode(x){m=x;$('tl').className=x=='login'?'a':'';$('ts').className=x=='signup'?'a':'';$('codebox').className=x=='signup'?'':'hide';$('go').textContent=x=='login'?'Sign in':'Create account';$('err').textContent=''}
+async function submit(){
+ $('err').textContent='';const id=$('uid').value,pw=$('pw').value;
+ if(!id||pw.length<6){$('err').textContent='Enter your ID and a password (6+ characters)';return}
+ $('go').disabled=true;let r;
+ if(m=='signup'){r=await sb.auth.signUp({email:mail(id),password:pw,options:{data:{university_id:id.trim(),code:$('code').value.trim()}}});
+  if(r.error)$('err').textContent=/database|invalid/i.test(r.error.message)?'Wrong ID or code, or the code was already used':r.error.message}
+ else{r=await sb.auth.signInWithPassword({email:mail(id),password:pw});if(r.error)$('err').textContent='Wrong ID or password'}
+ $('go').disabled=false;if(!r.error)load()}
+async function load(){
+ const {data:{session}}=await sb.auth.getSession();if(!session)return;
+ const {data:p}=await sb.from('profiles').select('full_name,university_id').eq('id',session.user.id).single();
+ const {data:c}=await sb.from('courses').select('code,name').order('code');
+ $('auth').className='hide';$('app').className='';
+ const n=p?p.full_name:'';$('who').textContent=n+' · '+(p?p.university_id:'');$('av').textContent=n.split(' ').map(w=>w[0]).slice(0,2).join('');
+ $('courses').innerHTML=(c||[]).map(x=>`<div class="card lec"><div class=ln></div><div style="flex:1"><b>${x.name}</b><div class=mut style="font-size:13px">${x.code}</div></div></div>`).join('')}
+async function out(){await sb.auth.signOut();location.reload()}
+load();
+</script></body></html>
