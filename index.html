@@ -25,39 +25,6 @@ input:focus{border-color:var(--ac)}label{font-size:13px;color:var(--mut)}
  <div class=hd><div><b style="font-size:20px">Doctor</b><div class=mut id=dwho style="font-size:13px"></div></div><div class=av id=dav></div></div>
  <div id=dlist></div>
  <div id=live class=hide>
-  <div class=card style="text-align:center"><b id=lt style="font-size:17px"></b><div class=mut style="font-size:13px;margin-bottom:12px">Students scan with the phone camera. Code refreshes every 10 s.</div><canvas id=qr style="background:#fff;border-radius:16px;padding:10px;max-width:100%"></canvas></div>
-  <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between"><b>Students</b><span class="pill ok" id=cnt></span></div><div id=rows style="margin-top:10px"></div></div>
-  <button class="btn r" style="margin-top:12px" onclick=endS()>End lecture</button>
- </div>
- <button class="btn g" style="margin-top:14px" onclick=out()>Sign out</button>
-</div>
-<div id=app class=hide>
-<link rel=stylesheet href=base.css>
-<style>
-body{padding:18px 16px 40px;max-width:520px;margin:auto}
-input{width:100%;background:var(--card2);border:1px solid var(--bd);border-radius:14px;padding:14px;color:var(--tx);font-size:15px;margin:6px 0 12px;outline:0}
-input:focus{border-color:var(--ac)}label{font-size:13px;color:var(--mut)}
-.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;margin:6px 0 14px;border:1px solid var(--bd)}.seg b{flex:1;text-align:center;padding:9px;border-radius:10px;font-size:14px;color:var(--mut);cursor:pointer}.seg b.a{background:var(--card2);color:var(--ac)}
-.lec{display:flex;gap:12px;align-items:center;margin-bottom:10px}.ln{width:4px;align-self:stretch;border-radius:4px;background:var(--ac)}
-.err{color:var(--bad);font-size:14px;min-height:20px;margin-bottom:8px}.hide{display:none}
-.hero{background:var(--hero);border:0;margin:20px 0}
-</style></head><body>
-<div id=auth>
- <div style="display:flex;gap:12px;align-items:center;margin:20px 0"><div class=logo>A</div><div><b style="font-size:20px">Attendance</b><div class=mut style="font-size:13px">Radio & TV · 4th year</div></div></div>
- <div class=seg><b id=tl class=a onclick="mode('login')">Sign in</b><b id=ts onclick="mode('signup')">Create account</b></div>
- <div class=card>
-  <label>University ID</label><input id=uid inputmode=numeric autocomplete=username>
-  <div id=codebox class=hide><label>Registration code (from your doctor)</label><input id=code autocapitalize=characters></div>
-  <label>Password</label><input id=pw type=password autocomplete=current-password>
-  <div class=err id=err></div>
-  <button class=btn id=go onclick=submit()>Sign in</button>
- </div>
-</div>
-<div id=doc class=hide>
- <div class=hd><div><b style="font-size:20px">Doctor</b><div class=mut id=dwho style="font-size:13px"></div></div><div class=av id=dav></div></div>
- <div id=dlist></div>
- <div id=live class=hide>
   <div class=card style="text-align:center"><b id=lt style="font-size:17px"></b><div class=mut style="font-size:13px;margin-bottom:12px">Students scan with the phone camera. Code refreshes every 10 s.</div><a id=tlink style="display:block;font-size:12px;color:var(--ac);margin-bottom:10px">Test link (long-press, copy)</a><canvas id=qr style="background:#fff;border-radius:16px;padding:10px;max-width:100%"></canvas></div>
   <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between"><b>Students</b><span class="pill ok" id=cnt></span></div><div id=rows style="margin-top:10px"></div></div>
   <button class="btn r" style="margin-top:12px" onclick=endS()>End lecture</button>
