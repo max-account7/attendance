@@ -43,6 +43,8 @@ label{font-size:13px;color:var(--mut);font-weight:600}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.two{grid-template-columns:1fr}}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:18px 2px 10px}
+.credit{text-align:center;color:var(--mut);font-size:12px;letter-spacing:.02em;padding:22px 0 8px;opacity:.85}
+#proj .credit{color:#9db4e8;padding:4px 0 0}
 .hero{background:var(--hero);color:#fff;border:0}
 #proj{position:fixed;inset:0;background:#001240;color:#fff;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px}
 #proj .mut{color:#9db4e8}#proj.hide{display:none}#proj canvas{background:#fff;border-radius:24px;padding:14px}
@@ -69,7 +71,7 @@ h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)
   <label>Password</label><input id=pw type=password autocomplete=current-password>
   <div class=err id=err></div>
   <button class=btn id=go onclick=submit()>Sign in</button>
- </div></div>
+ </div><div class=credit>Made by Ibrahim Mohamed</div></div>
 </div>
 <div id=doc class="scr hide">
  <div class=top><div class=hd2><div><small>Doctor</small><h1 id=dwho dir=auto></h1></div><div class=av id=dav></div></div></div>
@@ -105,7 +107,7 @@ h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)
   <button class="btn r" onclick=endS()>End lecture</button>
  </div>
  <button class="btn g" style="margin-top:6px" onclick=out()>Sign out</button>
- </div>
+ </div><div class=credit>Made by Ibrahim Mohamed</div>
 </div>
 <div id=adm class="scr wide hide">
  <div class=top><div class=hd2><div><small>Admin panel</small><h1 id=awho dir=auto></h1></div><button class="btn w sm" onclick=out()>Sign out</button></div></div>
@@ -137,7 +139,7 @@ h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)
    <button class=btn id=igo onclick=doImport()>Import</button>
   </div>
  </div>
- </div>
+ </div><div class=credit>Made by Ibrahim Mohamed</div>
 </div>
 <div id=proj class=hide>
  <button class="btn g sm" style="position:absolute;top:14px;right:14px" onclick=closeProj()>Close</button>
@@ -147,7 +149,7 @@ h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)
   <div><div style="font-size:clamp(34px,7vw,84px);font-weight:800;color:#7fb0ff;line-height:1" id=pj_c>0</div><div class=mut style="font-size:clamp(13px,2vw,22px)">checked in</div></div>
   <div><div style="font-size:clamp(26px,5vw,60px);font-weight:800;color:#fff;line-height:1" id=pj_n>10</div><div class=mut style="font-size:clamp(13px,2vw,22px)">seconds to new code</div></div>
  </div>
- <div class=mut style="font-size:clamp(14px,2vw,24px)">Scan with your phone camera and sign in</div>
+ <div class=mut style="font-size:clamp(14px,2vw,24px)">Scan with your phone camera and sign in</div><div class=credit>Made by Ibrahim Mohamed</div>
 </div>
 <div id=pcards></div>
 <div id=app class="scr hide">
@@ -170,7 +172,7 @@ h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)
    <div class=card><div class=small><b>Phone lock.</b> Your account is linked to the phone and browser you signed up with. If you changed phones, ask the admin to reset your device.</div></div>
    <button class="btn g" onclick=out()>Sign out</button>
   </div>
- </div>
+ </div><div class=credit>Made by Ibrahim Mohamed</div>
  <div class=nav><div>
   <a id=n1 class=a onclick=stab(1)><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
   <a id=n2 onclick=stab(2)><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>History</a>
