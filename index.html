@@ -1,14 +1,36 @@
 <!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Attendance</title>
 <link rel=stylesheet href=base.css>
 <style>
-body{padding:18px 16px 40px;max-width:520px;margin:auto}
-input{width:100%;background:var(--card2);border:1px solid var(--bd);border-radius:14px;padding:14px;color:var(--tx);font-size:15px;margin:6px 0 12px;outline:0}
-input:focus{border-color:var(--ac)}label{font-size:13px;color:var(--mut)}
+body{padding:18px 16px 40px;max-width:520px;margin:auto}body.wide{max-width:980px}
+input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--bd);border-radius:14px;padding:14px;color:var(--tx);font-size:15px;margin:6px 0 12px;outline:0;font-family:inherit}
+textarea{min-height:110px}
+input:focus,select:focus,textarea:focus{border-color:var(--ac)}label{font-size:13px;color:var(--mut)}
 .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px;margin:6px 0 14px;border:1px solid var(--bd)}.seg b{flex:1;text-align:center;padding:9px;border-radius:10px;font-size:14px;color:var(--mut);cursor:pointer}.seg b.a{background:var(--card2);color:var(--ac)}
-.lec{display:flex;gap:12px;align-items:center;margin-bottom:10px}.ln{width:4px;align-self:stretch;border-radius:4px;background:var(--ac)}
 .err{color:var(--bad);font-size:14px;min-height:20px;margin-bottom:8px}.hide{display:none}
 .hero{background:var(--hero);border:0;margin:20px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--bd)}
+.sm{width:auto;padding:9px 13px;font-size:13px}
+.code{font-family:ui-monospace,Consolas,monospace;letter-spacing:.08em;color:var(--ac2);font-size:13px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--card2);border:1px solid var(--bd);border-radius:99px;padding:4px 6px 4px 12px;font-size:13px;margin:4px 6px 0 0}
+.chip u{cursor:pointer;color:var(--bad);text-decoration:none;padding:0 6px;font-weight:700}
+.inl{display:flex;gap:8px;align-items:center}.inl>*{margin-bottom:0!important}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+#proj{position:fixed;inset:0;background:#03100a;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px}
+#proj.hide{display:none}
+#proj canvas{background:#fff;border-radius:24px;padding:14px}
+#pcards{display:none}
+@media print{
+ body>*:not(#pcards){display:none!important}
+ body{background:#fff!important;color:#000!important;padding:0!important;max-width:none!important}
+ #pcards{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;padding:0}
+ .pc{break-inside:avoid;border:1.5px solid #064e3b;border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center;color:#000;background:#fff;font-family:Arial,sans-serif}
+ .pc img{width:118px;height:118px;flex:none}
+ .pc .t{font-size:9px;color:#064e3b;font-weight:700;margin-bottom:4px}
+ .pc .n{font-size:14px;font-weight:700;margin-bottom:5px}
+ .pc .l{font-size:11px;margin:2px 0}.pc .l b{font-family:Consolas,monospace;font-size:13px}
+ .pc .u{font-size:8px;color:#555;margin-top:4px;word-break:break-all}
+}
 </style></head><body>
 <div id=auth>
  <div style="display:flex;gap:12px;align-items:center;margin:20px 0"><div class=logo>A</div><div><b style="font-size:20px">Attendance</b><div class=mut style="font-size:13px">Radio & TV · 4th year</div></div></div>
@@ -25,18 +47,69 @@ input:focus{border-color:var(--ac)}label{font-size:13px;color:var(--mut)}
  <div class=hd><div><b style="font-size:20px">Doctor</b><div class=mut id=dwho style="font-size:13px"></div></div><div class=av id=dav></div></div>
  <div id=dlist></div>
  <div id=rep class=hide>
-  <div class=card><div style="display:flex;justify-content:space-between;align-items:center"><b id=rt></b><button class="btn g" style="width:auto;padding:8px 12px" onclick=back()>Back</button></div>
+  <div class=card><div style="display:flex;justify-content:space-between;align-items:center"><b id=rt></b><button class="btn g sm" onclick=back()>Back</button></div>
+  <div class=mut style="font-size:12px;margin-top:6px">Percentages count only the lectures you opened and ended.</div>
   <input id=rq placeholder="Search name or ID" oninput=drawRep() style="margin-top:12px">
   <div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn g" id=fa onclick="flt(0)" style="padding:9px">All</button><button class="btn g" id=fl onclick="flt(1)" style="padding:9px">Below 75%</button><button class=btn style="padding:9px" onclick=csv()>Export CSV</button></div>
   <div id=rrows></div></div>
  </div>
+ <div id=sl class=hide>
+  <div class=card><div style="display:flex;justify-content:space-between;align-items:center"><b id=slt></b><button class="btn g sm" onclick=back()>Back</button></div>
+  <div class=mut style="font-size:12px;margin:6px 0 8px">Tap a lecture to see attendance or mark students manually.</div><div id=slrows></div></div>
+ </div>
+ <div id=pv class=hide>
+  <div class=card><div style="display:flex;justify-content:space-between;align-items:center"><b id=pvt></b><button class="btn g sm" onclick=backL()>Back</button></div>
+  <input id=pq placeholder="Search name or ID" oninput=drawRows('prows',PR,'pq') style="margin-top:12px">
+  <div id=prows></div></div>
+ </div>
  <div id=live class=hide>
-  <div class=card style="text-align:center"><b id=lt style="font-size:17px"></b><div class=mut style="font-size:13px;margin-bottom:12px">Students scan with the phone camera. Code refreshes every 10 s.</div><a id=tlink style="display:block;font-size:12px;color:var(--ac);margin-bottom:10px">Test link (long-press, copy)</a><canvas id=qr style="background:#fff;border-radius:16px;padding:10px;max-width:100%"></canvas></div>
-  <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between"><b>Students</b><span class="pill ok" id=cnt></span></div><div id=rows style="margin-top:10px"></div></div>
+  <div class=card style="text-align:center"><b id=lt style="font-size:17px"></b><div class=mut style="font-size:13px;margin-bottom:12px">Students scan with the phone camera. The code refreshes every 10 s.</div>
+   <button class="btn" style="margin-bottom:12px" onclick=openProj()>Projector mode (full screen)</button>
+   <a id=tlink style="display:block;font-size:12px;color:var(--ac);margin-bottom:10px">Test link (long-press, copy)</a><canvas id=qr style="background:#fff;border-radius:16px;padding:10px;max-width:100%"></canvas></div>
+  <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between"><b>Students</b><span class="pill ok" id=cnt></span></div>
+   <input id=sq placeholder="Search name or ID to mark present manually" oninput=drawRows('rows',LR,'sq') style="margin-top:12px"><div id=rows></div></div>
   <button class="btn r" style="margin-top:12px" onclick=endS()>End lecture</button>
  </div>
  <button class="btn g" style="margin-top:14px" onclick=out()>Sign out</button>
 </div>
+<div id=adm class=hide>
+ <div class=hd><div><b style="font-size:20px">Admin</b><div class=mut id=awho style="font-size:13px"></div></div><button class="btn g sm" onclick=out()>Sign out</button></div>
+ <div class=seg><b id=at1 class=a onclick="atab(1)">People</b><b id=at2 onclick="atab(2)">Subjects &amp; doctors</b></div>
+ <div id=ap1>
+  <div class=card>
+   <b>Import list</b><div class=mut style="font-size:12px;margin:4px 0 10px">CSV file (Excel: Save As CSV) or paste lines. Each line: ID, Name. The ID is optional: if missing, a 14-digit ID is generated. A sign-up code is generated for everyone.</div>
+   <label>Type</label><select id=irole><option value=student>Students</option><option value=doctor>Doctors</option></select>
+   <label>CSV file</label><input type=file id=ifile accept=".csv,.txt,text/csv,text/plain" onchange=readFile()>
+   <label>Or paste here</label><textarea id=itxt dir=auto placeholder="3010020123456,Ahmed Mohamed Ali&#10;Sara Hassan Omar"></textarea>
+   <div class=err id=ierr></div>
+   <button class=btn id=igo onclick=doImport()>Import</button>
+  </div>
+  <div class=card style="margin-top:14px">
+   <div style="display:flex;justify-content:space-between;align-items:center"><b>People</b><span class="pill ok" id=acnt></span></div>
+   <div class=two style="margin-top:10px"><input id=aq placeholder="Search name or ID" oninput=drawAdmin()><select id=af onchange=drawAdmin()><option value=student>Students</option><option value=doctor>Doctors</option><option value=admin>Admins</option><option value=all>All</option></select></div>
+   <label style="display:block;margin-bottom:10px"><input type=checkbox id=au onchange=drawAdmin() style="width:auto;margin:0 8px 0 0">Only people who have not signed up yet</label>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn sm" data-a=print>Print cards</button><button class="btn g sm" data-a=dl>Download list (CSV)</button><button class="btn g sm" data-a=sync>Enroll all students in all subjects</button></div>
+   <div id=alist></div>
+  </div>
+ </div>
+ <div id=ap2 class=hide>
+  <div class=card><b>Add subject</b>
+   <div class=two style="margin-top:8px"><input id=cc placeholder="Code (optional)"><input id=cn placeholder="Subject name" dir=auto></div>
+   <div class=err id=cerr></div><button class=btn onclick=addCourse()>Add subject</button></div>
+  <div id=clist style="margin-top:14px"></div>
+ </div>
+</div>
+<div id=proj class=hide>
+ <button class="btn g sm" style="position:absolute;top:14px;right:14px" onclick=closeProj()>Close</button>
+ <div id=pj_t style="font-size:clamp(22px,4vw,44px);font-weight:800"></div>
+ <canvas id=pqr></canvas>
+ <div style="display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap">
+  <div><div style="font-size:clamp(34px,7vw,84px);font-weight:800;color:var(--ac);line-height:1" id=pj_c>0</div><div class=mut style="font-size:clamp(13px,2vw,22px)">checked in</div></div>
+  <div><div style="font-size:clamp(26px,5vw,60px);font-weight:800;color:#fff;line-height:1" id=pj_n>10</div><div class=mut style="font-size:clamp(13px,2vw,22px)">seconds to new code</div></div>
+ </div>
+ <div class=mut style="font-size:clamp(14px,2vw,24px)">Scan with your phone camera and sign in</div>
+</div>
+<div id=pcards></div>
 <div id=app class=hide>
  <div id=res class=hide></div>
  <div class=hd><div><b style="font-size:20px">My attendance</b><div class=mut id=who style="font-size:13px"></div></div><div class=av id=av></div></div>
@@ -50,6 +123,7 @@ input:focus{border-color:var(--ac)}label{font-size:13px;color:var(--mut)}
 <script>
 const sb=supabase.createClient('https://tdezprhsmpjbpxwibtmp.supabase.co','sb_publishable_8K3k6oNEer2D6LkWyKJKTA_VMlWMrgK');
 let m='login';const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mail=id=>id.trim()+'@students.example.com';
 function mode(x){m=x;$('tl').className=x=='login'?'a':'';$('ts').className=x=='signup'?'a':'';$('codebox').className=x=='signup'?'':'hide';$('go').textContent=x=='login'?'Sign in':'Create account';$('err').textContent=''}
 async function submit(){
@@ -60,15 +134,16 @@ async function submit(){
   if(r.error)$('err').textContent=/database|invalid/i.test(r.error.message)?'Wrong ID or code, or the code was already used':r.error.message}
  else{r=await sb.auth.signInWithPassword({email:mail(id),password:pw});if(r.error)$('err').textContent='Wrong ID or password'}
  $('go').disabled=false;if(!r.error)load()}
-let SID=null,T1=null,T2=null;
+let SID=null,T1=null,T2=null,T3=null,CS=null,PAST=false,LR=[],PR=[],PJ=false,LT=0,CCID='',CCN='';
 async function load(){
  const {data:{session}}=await sb.auth.getSession();if(!session)return;
  const {data:p}=await sb.from('profiles').select('full_name,university_id,role').eq('id',session.user.id).single();
  const n=p?p.full_name:'';const ini=n.split(' ').map(w=>w[0]).slice(0,2).join('');
  $('auth').className='hide';
+ if(p&&p.role=='admin'){$('awho').textContent=n;document.body.classList.add('wide');$('adm').className='';loadAdmin();loadCourses();return}
  if(p&&p.role=='doctor'){$('doc').className='';$('dwho').textContent=n;$('dav').textContent=ini;
-  const {data:c}=await sb.from('courses').select('id,code,name').eq('doctor_id',session.user.id).order('code');
-  $('dlist').innerHTML=(c||[]).map(x=>`<div class="card lec"><div class=ln></div><div style="flex:1"><b>${x.name}</b><div class=mut style="font-size:13px">${x.code}</div></div><button class="btn g" style="width:auto;padding:10px 12px;margin-right:6px" onclick="report('${x.id}','${x.name}')">Report</button><button class=btn style="width:auto;padding:10px 14px" onclick="startS('${x.id}','${x.name}')">Start</button></div>`).join('')||'<div class=mut>No courses assigned</div>';return}
+  const {data:c}=await sb.rpc('my_courses');
+  $('dlist').innerHTML=(c||[]).map(x=>`<div class=card style="margin-bottom:10px"><b>${esc(x.c_name)}</b><div class=mut style="font-size:13px">${esc(x.c_code)}</div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" data-a=start data-c="${x.c_id}" data-n="${esc(x.c_name)}">Start lecture</button><button class="btn g sm" data-a=lect data-c="${x.c_id}" data-n="${esc(x.c_name)}">Lectures</button><button class="btn g sm" data-a=rep data-c="${x.c_id}" data-n="${esc(x.c_name)}">Report</button></div></div>`).join('')||'<div class=mut>No subjects assigned to you yet</div>';return}
  $('app').className='';
  const q=new URLSearchParams(location.search);
  if(q.get('s')&&q.get('t')){const {error}=await sb.rpc('mark_attendance',{p_session:q.get('s'),p_token:q.get('t')});
@@ -78,32 +153,106 @@ async function load(){
  const {data:st}=await sb.rpc('my_stats');const {data:rc}=await sb.rpc('my_recent');
  let tot=0,att=0;
  $('courses').innerHTML=(st||[]).map(x=>{tot+=+x.total;att+=+x.attended;const pc=+x.total?Math.round(100*x.attended/x.total):null;const cl=pc===null?'':pc<65?'b':pc<75?'w':'';
-  return `<div class=card style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><b>${x.name}</b><b>${pc===null?'-':pc+'%'}</b></div><div class=mut style="font-size:12px;margin:2px 0 8px">${x.code} · ${x.attended}/${x.total} lectures</div><div class=bar><i class="${cl}" style="width:${pc||0}%"></i></div></div>`}).join('')||'<div class=mut>No courses yet</div>';
+  return `<div class=card style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><b>${esc(x.name)}</b><b>${pc===null?'-':pc+'%'}</b></div><div class=mut style="font-size:12px;margin:2px 0 8px">${esc(x.code)} · ${x.attended}/${x.total} lectures</div><div class=bar><i class="${cl}" style="width:${pc||0}%"></i></div></div>`}).join('')||'<div class=mut>No courses yet</div>';
  $('overall').textContent=tot?Math.round(100*att/tot)+'%':'-';
  const rr=(rc||[]).slice().reverse();
- $('heat').innerHTML=rr.length?rr.map(r=>`<i style="aspect-ratio:1;border-radius:4px;background:${r.present?'#34e89e':'#ff6b6b'}" title="${r.course_name}"></i>`).join(''):'<span class=mut style="font-size:13px;grid-column:1/-1">No lectures yet</span>'}
+ $('heat').innerHTML=rr.length?rr.map(r=>`<i style="aspect-ratio:1;border-radius:4px;background:${r.present?'#34e89e':'#ff6b6b'}" title="${esc(r.course_name)}"></i>`).join(''):'<span class=mut style="font-size:13px;grid-column:1/-1">No lectures yet</span>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=b.dataset;
+ const f={start:()=>startS(d.c,d.n),lect:()=>lectures(d.c,d.n),rep:()=>report(d.c,d.n),mk:()=>mk(d.u),um:()=>um(d.u),past:()=>openPast(d.s,d.d),
+  print:printCards,dl:dlList,sync:syncAll,del:()=>delPerson(d.u),adddoc:()=>setDoc(d.c,$('ds_'+d.c).value,true),rmdoc:()=>setDoc(d.c,d.u,false),ren:()=>renCourse(d.c,d.n,d.k),delc:()=>delCourse(d.c,d.n)}[d.a];if(f)f()});
+const DV=['dlist','rep','sl','pv','live'];
+function showDoc(v){DV.forEach(x=>$(x).className=x==v?'':'hide')}
+function back(){showDoc('dlist')}
+function backL(){clearInterval(T3);PAST=false;showDoc('sl')}
 async function startS(cid,name){
  const {data,error}=await sb.rpc('start_session',{p_course:cid});if(error){alert(error.message);return}
- SID=data;$('dlist').className='hide';$('live').className='';$('lt').textContent=name;
+ SID=data;CS=data;PAST=false;showDoc('live');$('lt').textContent=name;
  await tick();T1=setInterval(tick,10000);T2=setInterval(rows,5000);rows()}
 async function tick(){const {data}=await sb.rpc('current_token',{p_session:SID});if(!data)return;
- const u=location.origin+location.pathname+'?s='+SID+'&t='+data;$('tlink').href=u;drawQR(u)}
-function drawQR(text){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),px=8,m=2,c=$('qr'),size=(n+m*2)*px;c.width=size;c.height=size;c.style.width='260px';c.style.height='260px';const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,size,size);g.fillStyle='#000';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect((x+m)*px,(y+m)*px,px,px)}
-async function rows(){const {data}=await sb.rpc('session_roster',{p_session:SID});if(!data)return;
- const pr=data.filter(r=>r.marked_at).length;$('cnt').textContent=pr+' / '+data.length;
- $('rows').innerHTML=data.map(r=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd)"><span>${r.full_name} <span class=mut style="font-size:12px">${r.university_id}</span></span><span class="pill ${r.marked_at?'ok':'bd'}">${r.marked_at?'Present':'Absent'}</span></div>`).join('')}
+ const u=location.origin+location.pathname+'?s='+SID+'&t='+data;$('tlink').href=u;LT=Date.now();
+ drawQR(u,'qr','260px');if(PJ)drawQR(u,'pqr','min(62vh,80vw)')}
+function drawQR(text,id,size){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),px=8,mg=2,c=$(id),s=(n+mg*2)*px;c.width=s;c.height=s;c.style.width=size;c.style.height=size;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,s,s);g.fillStyle='#000';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect((x+mg)*px,(y+mg)*px,px,px)}
+function openProj(){PJ=true;$('proj').className='';$('pj_t').textContent=$('lt').textContent;try{document.documentElement.requestFullscreen()}catch(e){}
+ tick();drawProjCount();clearInterval(T3);T3=setInterval(()=>{$('pj_n').textContent=Math.max(0,10-Math.floor((Date.now()-LT)/1000))},500)}
+function closeProj(){PJ=false;clearInterval(T3);$('proj').className='hide';try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+function drawProjCount(){const pr=LR.filter(r=>r.marked_at).length;$('pj_c').textContent=pr+' / '+LR.length}
+function pillOf(r){return r.marked_at?(r.method=='manual'?'<span class="pill wn">Manual</span>':'<span class="pill ok">Present</span>'):'<span class="pill bd">Absent</span>'}
+function btnOf(r){return !r.marked_at?`<button class="btn sm" data-a=mk data-u="${esc(r.university_id)}">Mark present</button>`:r.method=='manual'?`<button class="btn g sm" data-a=um data-u="${esc(r.university_id)}">Undo</button>`:''}
+function drawRows(cid,data,qid){const q=($(qid).value||'').toLowerCase();
+ $(cid).innerHTML=data.filter(r=>!q||(r.full_name+' '+r.university_id).toLowerCase().includes(q)).map(r=>`<div class=row><span>${esc(r.full_name)} <span class=mut style="font-size:12px">${esc(r.university_id)}</span></span><span style="display:flex;gap:6px;align-items:center">${pillOf(r)}${btnOf(r)}</span></div>`).join('')||'<div class=mut style="padding:8px 0">No students</div>'}
+async function rows(){const {data}=await sb.rpc('session_roster',{p_session:SID});if(!data)return;LR=data;
+ $('cnt').textContent=data.filter(r=>r.marked_at).length+' / '+data.length;drawRows('rows',LR,'sq');if(PJ)drawProjCount()}
+async function refresh(){if(PAST)await loadPast();else await rows()}
+async function mk(u){const {error}=await sb.rpc('doctor_mark',{p_session:CS,p_uid:u});if(error)alert(error.message);refresh()}
+async function um(u){const {error}=await sb.rpc('doctor_unmark',{p_session:CS,p_uid:u});if(error)alert(error.message);refresh()}
+async function lectures(cid,name){const {data,error}=await sb.rpc('doctor_sessions',{p_course:cid});if(error){alert(error.message);return}
+ $('slt').textContent=name;showDoc('sl');
+ $('slrows').innerHTML=(data||[]).map(s=>{const d=new Date(s.s_started).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});return `<div class=row data-a=past data-s="${s.s_id}" data-d="${esc(d)}" style="cursor:pointer"><span>${esc(d)}</span><span style="display:flex;gap:6px"><span class="pill ${s.s_status=='open'?'wn':'ok'}">${s.s_status=='open'?'Open':'Ended'}</span><span class="pill ok">${s.s_present} / ${s.s_total}</span></span></div>`}).join('')||'<div class=mut>No lectures yet</div>'}
+async function openPast(sid,label){CS=sid;PAST=true;$('pvt').textContent=label;$('pq').value='';showDoc('pv');await loadPast()}
+async function loadPast(){const {data,error}=await sb.rpc('session_roster',{p_session:CS});if(error){alert(error.message);return}PR=data||[];drawRows('prows',PR,'pq')}
 let RD=[],RF=0,RN='';
 async function report(cid,name){const {data,error}=await sb.rpc('course_report',{p_course:cid});if(error){alert(error.message);return}
- RD=data||[];RN=name;RF=0;$('rt').textContent=name;$('dlist').className='hide';$('rep').className='';drawRep()}
-function back(){$('rep').className='hide';$('dlist').className=''}
+ RD=data||[];RN=name;RF=0;$('rt').textContent=name;showDoc('rep');drawRep()}
 function flt(v){RF=v;drawRep()}
 function pct(r){return +r.total?Math.round(100*r.attended/r.total):0}
 function drawRep(){const q=$('rq').value.toLowerCase();
- const rows=RD.filter(r=>(!q||(r.full_name+r.university_id).toLowerCase().includes(q))&&(!RF||pct(r)<75));
- $('rrows').innerHTML=rows.map(r=>{const p=pct(r);return `<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--bd)"><span>${r.full_name} <span class=mut style="font-size:12px">${r.university_id}</span></span><span class="pill ${p<65?'bd':p<75?'wn':'ok'}">${p}% (${r.attended}/${r.total})</span></div>`}).join('')||'<div class=mut>No students</div>'}
-function csv(){const l=['ID,Name,Attended,Total,Percent'].concat(RD.map(r=>[r.university_id,'"'+r.full_name+'"',r.attended,r.total,pct(r)].join(',')));
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+l.join('\n')],{type:'text/csv'}));a.download=RN+'.csv';a.click()}
+ const rws=RD.filter(r=>(!q||(r.full_name+r.university_id).toLowerCase().includes(q))&&(!RF||pct(r)<75));
+ $('rrows').innerHTML=rws.map(r=>{const p=pct(r);return `<div class=row><span>${esc(r.full_name)} <span class=mut style="font-size:12px">${esc(r.university_id)}</span></span><span class="pill ${p<65?'bd':p<75?'wn':'ok'}">${p}% (${r.attended}/${r.total})</span></div>`}).join('')||'<div class=mut>No students</div>'}
+function dlf(name,lines){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}));a.download=name;a.click()}
+function csv(){dlf(RN+'.csv',['ID,Name,Attended,Total,Percent'].concat(RD.map(r=>[r.university_id,'"'+r.full_name+'"',r.attended,r.total,pct(r)].join(','))))}
 async function endS(){await sb.rpc('end_session',{p_session:SID});clearInterval(T1);clearInterval(T2);location.reload()}
 async function out(){await sb.auth.signOut();location.reload()}
+/* ---------- admin ---------- */
+let AD=[],CL=[];
+function atab(n){$('ap1').className=n==1?'':'hide';$('ap2').className=n==2?'':'hide';$('at1').className=n==1?'a':'';$('at2').className=n==2?'a':''}
+async function loadAdmin(){const {data,error}=await sb.rpc('admin_list_roster');if(error){$('alist').innerHTML='<div class=mut>'+esc(error.message)+'</div>';return}AD=data||[];drawAdmin()}
+function filt(){const q=($('aq').value||'').toLowerCase(),f=$('af').value,u=$('au').checked;return AD.filter(r=>(f=='all'||r.r_role==f)&&(!u||!r.r_claimed)&&(!q||(r.r_name+' '+r.r_id).toLowerCase().includes(q)))}
+function drawAdmin(){const l=filt();$('acnt').textContent=l.length+' / '+AD.length;
+ $('alist').innerHTML=l.slice(0,300).map(r=>`<div class=row><span style="min-width:0"><span dir=auto>${esc(r.r_name)}</span><div class=mut style="font-size:12px">${esc(r.r_id)} · <span class=code>${esc(r.r_code)}</span></div></span><span style="display:flex;gap:6px;align-items:center"><span class="pill ${r.r_claimed?'ok':'wn'}">${r.r_claimed?'Signed up':'Waiting'}</span>${r.r_claimed?'':`<button class="btn g sm" data-a=del data-u="${esc(r.r_id)}">Delete</button>`}</span></div>`).join('')+(l.length>300?'<div class=mut style="padding:8px 0">Showing the first 300. Use search.</div>':'')||'<div class=mut>Nobody yet. Import a list above.</div>'}
+const HDR=/^(name|full name|student name|id|student id|number|no\.?|serial|code|الاسم|اسم|الإسم|اسم الطالب|الاسم الرباعي|رقم|الرقم|كود|الكود|م|ت|مسلسل|رقم الطالب|رقم الجلوس)$/i;
+function parseCSV(t){t=t.replace(/^\uFEFF/,'');const fl=t.split(/\r?\n/).find(l=>l.trim())||'';
+ const d=[',',';','\t'].map(x=>[x,fl.split(x).length]).sort((a,b)=>b[1]-a[1])[0];const dl=d[1]>1?d[0]:',';
+ const rws=[];let r=[],c='',q=false;
+ for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+  else if(ch=='"')q=true;
+  else if(ch==dl){r.push(c);c=''}
+  else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);c='';rws.push(r);r=[]}
+  else c+=ch}
+ if(c!==''||r.length){r.push(c);rws.push(r)}
+ return rws.map(r=>r.map(x=>x.trim()).filter(Boolean)).filter(r=>r.length)}
+function toPeople(rws){if(rws.length&&rws[0].some(c=>HDR.test(c)))rws=rws.slice(1);
+ return rws.map(r=>{const id=r.find(c=>/^\d{5,20}$/.test(c));const rest=r.filter(c=>c!==id&&/[^\d\s.\-]/.test(c)).sort((a,b)=>b.length-a.length);return {id:id||'',name:rest[0]||''}}).filter(p=>p.name)}
+async function readFile(){const f=$('ifile').files[0];if(!f)return;const b=await f.arrayBuffer();let t;
+ try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){t=new TextDecoder('windows-1256').decode(b)}
+ $('itxt').value=t}
+async function doImport(){$('ierr').textContent='';const ppl=toPeople(parseCSV($('itxt').value));
+ if(!ppl.length){$('ierr').textContent='Nothing to import. Choose a file or paste names.';return}
+ $('igo').disabled=true;const cnt={};let err=null;
+ for(let i=0;i<ppl.length&&!err;i+=150){const {data,error}=await sb.rpc('admin_import_roster',{p_rows:ppl.slice(i,i+150),p_role:$('irole').value});
+  if(error)err=error;else(data||[]).forEach(r=>cnt[r.r_status]=(cnt[r.r_status]||0)+1)}
+ $('igo').disabled=false;
+ if(err){$('ierr').textContent='Error: '+err.message+' (some rows may have been added)';}
+ else{$('ierr').style.color='var(--ac)';$('ierr').textContent='Done: '+Object.entries(cnt).map(([k,v])=>v+' '+k).join(', ');$('itxt').value='';$('ifile').value='';setTimeout(()=>{$('ierr').style.color=''},8000)}
+ loadAdmin()}
+async function delPerson(u){if(!confirm('Delete '+u+'?'))return;const {error}=await sb.rpc('admin_delete_person',{p_id:u});if(error)alert(error.message);loadAdmin();loadCourses()}
+async function syncAll(){const {data,error}=await sb.rpc('admin_enroll_all');alert(error?error.message:'Done. New enrollments: '+data)}
+function dlList(){const l=filt();dlf('people.csv',['ID,Name,Code,Role,Status'].concat(l.map(r=>[r.r_id,'"'+r.r_name.replace(/"/g,'""')+'"',r.r_code,r.r_role,r.r_claimed?'signed up':'waiting'].join(','))))}
+function printCards(){const l=filt();if(!l.length){alert('Nothing to print');return}
+ if(l.length>300&&!confirm('Print '+l.length+' cards?'))return;
+ const site=location.host+location.pathname;
+ $('pcards').innerHTML=l.map(r=>{const q=qrcode(0,'M');q.addData(location.origin+location.pathname+'?u='+encodeURIComponent(r.r_id)+'&c='+encodeURIComponent(r.r_code));q.make();
+  return `<div class=pc><img src="${q.createDataURL(4,1)}"><div><div class=t dir=rtl>كلية الإعلام - جامعة الأزهر | الإذاعة والتليفزيون - الفرقة الرابعة</div><div class=n dir=auto>${esc(r.r_name)}</div><div class=l>ID: <b>${esc(r.r_id)}</b></div><div class=l>Code: <b>${esc(r.r_code)}</b></div><div class=u>${esc(site)}</div></div></div>`}).join('');
+ setTimeout(()=>{window.print()},400)}
+async function loadCourses(){const {data,error}=await sb.rpc('admin_courses');if(error){$('clist').innerHTML='<div class=mut>'+esc(error.message)+'</div>';return}CL=data||[];drawCourses()}
+function drawCourses(){const docs=AD.filter(r=>r.r_role=='doctor');
+ $('clist').innerHTML=CL.map(c=>`<div class=card style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><div><b dir=auto>${esc(c.c_name)}</b><div class=mut style="font-size:12px">${esc(c.c_code)}</div></div><div style="display:flex;gap:6px"><button class="btn g sm" data-a=ren data-c="${c.c_id}" data-n="${esc(c.c_name)}" data-k="${esc(c.c_code)}">Rename</button><button class="btn g sm" data-a=delc data-c="${c.c_id}" data-n="${esc(c.c_name)}">Delete</button></div></div>
+ <div style="margin:8px 0">${(c.c_docs||[]).map(d=>`<span class=chip>${esc(d.name)}<u data-a=rmdoc data-c="${c.c_id}" data-u="${esc(d.uid)}">&times;</u></span>`).join('')||'<span class=mut style="font-size:13px">No doctors yet</span>'}</div>
+ <div class=inl><select id="ds_${c.c_id}">${docs.map(d=>`<option value="${esc(d.r_id)}">${esc(d.r_name)} (${esc(d.r_id)})</option>`).join('')||'<option value="">Import doctors first (People tab)</option>'}</select><button class="btn sm" data-a=adddoc data-c="${c.c_id}">Add doctor</button></div></div>`).join('')||'<div class=mut>No subjects yet</div>'}
+async function addCourse(){$('cerr').textContent='';const {error}=await sb.rpc('admin_save_course',{p_id:null,p_code:$('cc').value,p_name:$('cn').value});if(error){$('cerr').textContent=error.message;return}$('cc').value='';$('cn').value='';loadCourses()}
+async function renCourse(id,n,k){const nn=prompt('Subject name',n);if(nn===null)return;const kk=prompt('Code (optional)',k||'');if(kk===null)return;const {error}=await sb.rpc('admin_save_course',{p_id:id,p_code:kk,p_name:nn});if(error)alert(error.message);loadCourses()}
+async function delCourse(id,n){if(!confirm('Delete "'+n+'" and ALL its lectures and attendance?'))return;const {error}=await sb.rpc('admin_delete_course',{p_id:id});if(error)alert(error.message);loadCourses()}
+async function setDoc(c,u,on){if(!u){alert('Choose a doctor');return}const {error}=await sb.rpc('admin_set_doctor',{p_course:c,p_uid:u,p_on:on});if(error)alert(error.message);loadCourses()}
+(function(){const q=new URLSearchParams(location.search);if(q.get('u')){mode('signup');$('uid').value=q.get('u');$('code').value=q.get('c')||''}})();
 load();
 </script></body></html>
