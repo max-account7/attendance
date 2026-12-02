@@ -159,7 +159,7 @@ async function load(){
  $('heat').innerHTML=rr.length?rr.map(r=>`<i style="aspect-ratio:1;border-radius:4px;background:${r.present?'#34e89e':'#ff6b6b'}" title="${esc(r.course_name)}"></i>`).join(''):'<span class=mut style="font-size:13px;grid-column:1/-1">No lectures yet</span>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=b.dataset;
  const f={start:()=>startS(d.c,d.n),lect:()=>lectures(d.c,d.n),rep:()=>report(d.c,d.n),mk:()=>mk(d.u),um:()=>um(d.u),past:()=>openPast(d.s,d.d),
-  print:printCards,dl:dlList,sync:syncAll,del:()=>delPerson(d.u),adddoc:()=>setDoc(d.c,$('ds_'+d.c).value,true),rmdoc:()=>setDoc(d.c,d.u,false),ren:()=>renCourse(d.c,d.n,d.k),delc:()=>delCourse(d.c,d.n)}[d.a];if(f)f()});
+  print:printCards,dl:dlList,sync:syncAll,del:()=>delPerson(d.u,d.n,d.c=='1'),adddoc:()=>setDoc(d.c,$('ds_'+d.c).value,true),rmdoc:()=>setDoc(d.c,d.u,false),ren:()=>renCourse(d.c,d.n,d.k),delc:()=>delCourse(d.c,d.n)}[d.a];if(f)f()});
 const DV=['dlist','rep','sl','pv','live'];
 function showDoc(v){DV.forEach(x=>$(x).className=x==v?'':'hide')}
 function back(){showDoc('dlist')}
@@ -208,7 +208,7 @@ function atab(n){$('ap1').className=n==1?'':'hide';$('ap2').className=n==2?'':'h
 async function loadAdmin(){const {data,error}=await sb.rpc('admin_list_roster');if(error){$('alist').innerHTML='<div class=mut>'+esc(error.message)+'</div>';return}AD=data||[];drawAdmin()}
 function filt(){const q=($('aq').value||'').toLowerCase(),f=$('af').value,u=$('au').checked;return AD.filter(r=>(f=='all'||r.r_role==f)&&(!u||!r.r_claimed)&&(!q||(r.r_name+' '+r.r_id).toLowerCase().includes(q)))}
 function drawAdmin(){const l=filt();$('acnt').textContent=l.length+' / '+AD.length;
- $('alist').innerHTML=l.slice(0,300).map(r=>`<div class=row><span style="min-width:0"><span dir=auto>${esc(r.r_name)}</span><div class=mut style="font-size:12px">${esc(r.r_id)} · <span class=code>${esc(r.r_code)}</span></div></span><span style="display:flex;gap:6px;align-items:center"><span class="pill ${r.r_claimed?'ok':'wn'}">${r.r_claimed?'Signed up':'Waiting'}</span>${r.r_claimed?'':`<button class="btn g sm" data-a=del data-u="${esc(r.r_id)}">Delete</button>`}</span></div>`).join('')+(l.length>300?'<div class=mut style="padding:8px 0">Showing the first 300. Use search.</div>':'')||'<div class=mut>Nobody yet. Import a list above.</div>'}
+ $('alist').innerHTML=l.slice(0,300).map(r=>`<div class=row><span style="min-width:0"><span dir=auto>${esc(r.r_name)}</span><div class=mut style="font-size:12px">${esc(r.r_id)} · <span class=code>${esc(r.r_code)}</span></div></span><span style="display:flex;gap:6px;align-items:center"><span class="pill ${r.r_claimed?'ok':'wn'}">${r.r_claimed?'Signed up':'Waiting'}</span>${r.r_role=='admin'?'':`<button class="btn g sm" data-a=del data-u="${esc(r.r_id)}" data-n="${esc(r.r_name)}" data-c="${r.r_claimed?1:0}">Delete</button>`}</span></div>`).join('')+(l.length>300?'<div class=mut style="padding:8px 0">Showing the first 300. Use search.</div>':'')||'<div class=mut>Nobody yet. Import a list above.</div>'}
 const HDR=/^(name|full name|student name|id|student id|number|no\.?|serial|code|الاسم|اسم|الإسم|اسم الطالب|الاسم الرباعي|رقم|الرقم|كود|الكود|م|ت|مسلسل|رقم الطالب|رقم الجلوس)$/i;
 function parseCSV(t){t=t.replace(/^\uFEFF/,'');const fl=t.split(/\r?\n/).find(l=>l.trim())||'';
  const d=[',',';','\t'].map(x=>[x,fl.split(x).length]).sort((a,b)=>b[1]-a[1])[0];const dl=d[1]>1?d[0]:',';
@@ -235,7 +235,7 @@ async function doImport(){$('ierr').textContent='';const ppl=toPeople(parseCSV($
  if(err){$('ierr').textContent='Error: '+err.message+' (some rows may have been added)';}
  else{$('ierr').style.color='var(--ac)';$('ierr').textContent='Done: '+Object.entries(cnt).map(([k,v])=>v+' '+k).join(', ');$('itxt').value='';$('ifile').value='';setTimeout(()=>{$('ierr').style.color=''},8000)}
  loadAdmin()}
-async function delPerson(u){if(!confirm('Delete '+u+'?'))return;const {error}=await sb.rpc('admin_delete_person',{p_id:u});if(error)alert(error.message);loadAdmin();loadCourses()}
+async function delPerson(u,n,cl){if(!confirm(cl?'Delete '+n+' ('+u+')?\n\nThis permanently removes the account, enrollments and ALL attendance records of this person. It cannot be undone.':'Delete '+n+' ('+u+')?'))return;const {error}=await sb.rpc('admin_delete_person',{p_id:u});if(error)alert(error.message);loadAdmin();loadCourses()}
 async function syncAll(){const {data,error}=await sb.rpc('admin_enroll_all');alert(error?error.message:'Done. New enrollments: '+data)}
 function dlList(){const l=filt();dlf('people.csv',['ID,Name,Code,Role,Status'].concat(l.map(r=>[r.r_id,'"'+r.r_name.replace(/"/g,'""')+'"',r.r_code,r.r_role,r.r_claimed?'signed up':'waiting'].join(','))))}
 function printCards(){const l=filt();if(!l.length){alert('Nothing to print');return}
