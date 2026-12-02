@@ -48,7 +48,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)}label{font-size:1
  <div id=dlist></div>
  <div id=rep class=hide>
   <div class=card><div style="display:flex;justify-content:space-between;align-items:center"><b id=rt></b><button class="btn g sm" onclick=back()>Back</button></div>
-  <div class=mut style="font-size:12px;margin-top:6px">Percentages count only the lectures you opened and ended.</div>
+  <div class=mut style="font-size:12px;margin-top:6px">Counts only lectures you opened. A lecture counts once it is ended or has at least one student.</div><div id=rsum style="margin-top:8px;font-weight:700;color:var(--ac)"></div>
   <input id=rq placeholder="Search name or ID" oninput=drawRep() style="margin-top:12px">
   <div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn g" id=fa onclick="flt(0)" style="padding:9px">All</button><button class="btn g" id=fl onclick="flt(1)" style="padding:9px">Below 75%</button><button class=btn style="padding:9px" onclick=csv()>Export CSV</button></div>
   <div id=rrows></div></div>
@@ -114,7 +114,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)}label{font-size:1
  <div id=res class=hide></div>
  <div class=hd><div><b style="font-size:20px">My attendance</b><div class=mut id=who style="font-size:13px"></div></div><div class=av id=av></div></div>
  <div class="card hero"><div style="font-size:13px;opacity:.85">Signed in successfully</div><b style="font-size:18px">Welcome</b></div>
- <div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>Overall attendance</b><div class=mut style="font-size:12px">All your courses</div></div><b id=overall style="font-size:26px;color:var(--ac)">-</b></div>
+ <div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>Overall attendance</b><div class=mut style="font-size:12px" id=ovl>All your courses</div></div><b id=overall style="font-size:26px;color:var(--ac)">-</b></div>
  <h3 style="margin:16px 0 10px">My courses</h3><div id=courses></div>
  <h3 style="margin:16px 0 10px">Last 14 lectures</h3><div class=card><div id=heat style="display:grid;grid-template-columns:repeat(14,1fr);gap:4px"></div><div class=mut style="display:flex;gap:14px;margin-top:10px;font-size:12px"><span style="color:var(--ac)">&#9632; Present</span><span style="color:var(--bad)">&#9632; Absent</span></div></div>
  <button class="btn g" style="margin-top:14px" onclick=out()>Sign out</button>
@@ -150,13 +150,13 @@ async function load(){
   history.replaceState(null,'',location.pathname);
   const r=$('res');r.className='card hero';r.innerHTML=error?'<b style="font-size:18px">Not recorded</b><div style="opacity:.9;font-size:14px;margin-top:4px">'+(/expired|invalid/i.test(error.message)?'The code expired. Scan the screen again.':'This lecture is closed or not yours.')+'</div>':'<b style="font-size:18px">Attendance recorded &#10003;</b>'}
  $('who').textContent=n+' · '+(p?p.university_id:'');$('av').textContent=ini;
- const {data:st}=await sb.rpc('my_stats');const {data:rc}=await sb.rpc('my_recent');
+ const {data:st,error:e1}=await sb.rpc('my_stats');const {data:rc,error:e2}=await sb.rpc('my_recent');
  let tot=0,att=0;
  $('courses').innerHTML=(st||[]).map(x=>{tot+=+x.total;att+=+x.attended;const pc=+x.total?Math.round(100*x.attended/x.total):null;const cl=pc===null?'':pc<65?'b':pc<75?'w':'';
-  return `<div class=card style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><b>${esc(x.name)}</b><b>${pc===null?'-':pc+'%'}</b></div><div class=mut style="font-size:12px;margin:2px 0 8px">${esc(x.code)} · ${x.attended}/${x.total} lectures</div><div class=bar><i class="${cl}" style="width:${pc||0}%"></i></div></div>`}).join('')||'<div class=mut>No courses yet</div>';
- $('overall').textContent=tot?Math.round(100*att/tot)+'%':'-';
+  return `<div class=card style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><b>${esc(x.name)}</b><b>${pc===null?'-':pc+'%'}</b></div><div class=mut style="font-size:12px;margin:2px 0 8px">${esc(x.code)} · ${x.attended}/${x.total} lectures</div><div class=bar><i class="${cl}" style="width:${pc||0}%"></i></div></div>`}).join('')||(e1?'<div class=mut style="color:var(--bad)">Could not load stats: '+esc(e1.message)+'</div>':'<div class=mut>No courses yet</div>');
+ $('overall').textContent=tot?Math.round(100*att/tot)+'%':'-';$('ovl').textContent=tot?att+' attended of '+tot+' lectures held':'No lectures held yet';
  const rr=(rc||[]).slice().reverse();
- $('heat').innerHTML=rr.length?rr.map(r=>`<i style="aspect-ratio:1;border-radius:4px;background:${r.present?'#34e89e':'#ff6b6b'}" title="${esc(r.course_name)}"></i>`).join(''):'<span class=mut style="font-size:13px;grid-column:1/-1">No lectures yet</span>'}
+ $('heat').innerHTML=rr.length?rr.map(r=>`<i style="aspect-ratio:1;border-radius:4px;background:${r.present?'#34e89e':'#ff6b6b'}" title="${esc(r.course_name)} · ${esc(new Date(r.started_at).toLocaleDateString())}"></i>`).join(''):'<span class=mut style="font-size:13px;grid-column:1/-1">'+(e2?esc(e2.message):'No lectures yet')+'</span>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=b.dataset;
  const f={start:()=>startS(d.c,d.n),lect:()=>lectures(d.c,d.n),rep:()=>report(d.c,d.n),mk:()=>mk(d.u),um:()=>um(d.u),past:()=>openPast(d.s,d.d),
   print:printCards,dl:dlList,sync:syncAll,del:()=>delPerson(d.u,d.n,d.c=='1'),adddoc:()=>setDoc(d.c,$('ds_'+d.c).value,true),rmdoc:()=>setDoc(d.c,d.u,false),ren:()=>renCourse(d.c,d.n,d.k),delc:()=>delCourse(d.c,d.n)}[d.a];if(f)f()});
@@ -192,12 +192,12 @@ async function openPast(sid,label){CS=sid;PAST=true;$('pvt').textContent=label;$
 async function loadPast(){const {data,error}=await sb.rpc('session_roster',{p_session:CS});if(error){alert(error.message);return}PR=data||[];drawRows('prows',PR,'pq')}
 let RD=[],RF=0,RN='';
 async function report(cid,name){const {data,error}=await sb.rpc('course_report',{p_course:cid});if(error){alert(error.message);return}
- RD=data||[];RN=name;RF=0;$('rt').textContent=name;showDoc('rep');drawRep()}
+ RD=data||[];RN=name;RF=0;$('rt').textContent=name;$('rsum').textContent='Lectures held: '+(RD.length?RD[0].total:0)+' · Students: '+RD.length+' · Below 75%: '+RD.filter(r=>+r.total&&pct(r)<75).length;showDoc('rep');drawRep()}
 function flt(v){RF=v;drawRep()}
 function pct(r){return +r.total?Math.round(100*r.attended/r.total):0}
 function drawRep(){const q=$('rq').value.toLowerCase();
  const rws=RD.filter(r=>(!q||(r.full_name+r.university_id).toLowerCase().includes(q))&&(!RF||pct(r)<75));
- $('rrows').innerHTML=rws.map(r=>{const p=pct(r);return `<div class=row><span>${esc(r.full_name)} <span class=mut style="font-size:12px">${esc(r.university_id)}</span></span><span class="pill ${p<65?'bd':p<75?'wn':'ok'}">${p}% (${r.attended}/${r.total})</span></div>`}).join('')||'<div class=mut>No students</div>'}
+ $('rrows').innerHTML=rws.map(r=>{const p=pct(r);return `<div class=row><span>${esc(r.full_name)} <span class=mut style="font-size:12px">${esc(r.university_id)}</span></span><span class="pill ${p<65?'bd':p<75?'wn':'ok'}">${p}% · ${r.attended}/${r.total} · absent ${r.total-r.attended}</span></div>`}).join('')||'<div class=mut>No students</div>'}
 function dlf(name,lines){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}));a.download=name;a.click()}
 function csv(){dlf(RN+'.csv',['ID,Name,Attended,Total,Percent'].concat(RD.map(r=>[r.university_id,'"'+r.full_name+'"',r.attended,r.total,pct(r)].join(','))))}
 async function endS(){await sb.rpc('end_session',{p_session:SID});clearInterval(T1);clearInterval(T2);location.reload()}
