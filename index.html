@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#00206b"><title>Attendance</title>
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#00206b"><title>MAX &middot; Attendance</title>
 <style>
 :root{--bg:#f1f4fb;--card:#fff;--card2:#eaeffa;--tx:#0e1a3d;--mut:#66739a;--ac:#1d4ed8;--ac2:#00206b;--warn:#d97706;--bad:#dc2626;--ok:#059669;--ex:#2563eb;--bd:#e0e6f4;--hero:linear-gradient(135deg,#00206b,#0a3a9c 62%,#2b6be6);--btn:linear-gradient(135deg,#00206b,#1d4ed8);--btnt:#fff;--sh:0 8px 26px #00206b17}
 *{box-sizing:border-box;margin:0}
@@ -62,7 +62,7 @@ h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)
 }
 </style></head><body>
 <div id=auth class=scr>
- <div class=top style="padding-bottom:70px"><div class=hd2 style="justify-content:flex-start;margin-top:14px"><div class=logo>A</div><div><h1>Attendance</h1><small>Radio &amp; TV &middot; 4th year</small></div></div></div>
+ <div class=top style="padding-bottom:70px"><div class=hd2 style="justify-content:flex-start;margin-top:14px"><div class=logo style="font-size:15px;letter-spacing:.03em">MAX</div><div><h1 style="letter-spacing:.05em">MAX</h1><small>Radio &amp; TV &middot; 4th year</small><small style="opacity:.62;font-size:11.5px;margin-top:2px">Made by Ibrahim Mohamed</small></div></div></div>
  <div class=pg>
  <div class=card>
   <div class=seg><b id=tl class=a onclick="mode('login')">Sign in</b><b id=ts onclick="mode('signup')">Create account</b></div>
@@ -71,7 +71,7 @@ h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)
   <label>Password</label><input id=pw type=password autocomplete=current-password>
   <div class=err id=err></div>
   <button class=btn id=go onclick=submit()>Sign in</button>
- </div><div class=credit>Made by Ibrahim Mohamed</div></div>
+ </div></div>
 </div>
 <div id=doc class="scr hide">
  <div class=top><div class=hd2><div><small>Doctor</small><h1 id=dwho dir=auto></h1></div><div class=av id=dav></div></div></div>
@@ -85,8 +85,8 @@ h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)
   <div id=rrows></div></div>
  </div>
  <div id=sp class=hide><div class=card><b id=spt dir=auto style="font-size:17px"></b>
-  <div class="mut small" style="margin:6px 0 12px">The lecture location is taken from THIS phone now. Students must be within the distance below to register attendance.</div>
-  <label>Allowed distance from you</label><select id=srad><option value=100>100 m</option><option value=150 selected>150 m</option><option value=250>250 m</option><option value=500>500 m</option></select>
+  <div class="mut small" style="margin:6px 0 12px">The hall zone is set from THIS phone, now. Students can only check in from inside it, and only for 2 hours from the start. You can end it earlier at any time.</div>
+  <label>Zone radius around your phone</label><select id=srad><option value=20>20 m</option><option value=30 selected>30 m (recommended)</option><option value=50>50 m</option><option value=80>80 m (big hall)</option></select>
   <label style="display:block;margin-bottom:10px"><input type=checkbox id=sskip style="margin:0 8px 0 0">Skip location check (not recommended)</label>
   <div class=err id=sper></div><button class=btn id=spgo onclick=startGo()>Start lecture</button><button class="btn g" style="margin-top:8px" onclick=back()>Cancel</button></div></div>
  <div id=sl class=hide>
@@ -99,15 +99,18 @@ h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)
   <div id=prows></div></div>
  </div>
  <div id=live class=hide>
-  <div class=card style="text-align:center"><b id=lt dir=auto style="font-size:18px"></b><div class="mut small" style="margin:4px 0 6px">Students scan with the phone camera. The code refreshes every 10 s.</div><div id=lgeo class="mut small" style="margin-bottom:12px"></div>
-   <button class="btn" style="margin-bottom:12px" onclick=openProj()>Projector mode (full screen)</button>
-   <a id=tlink style="display:block;font-size:12px;color:var(--ac);margin-bottom:10px">Test link (long-press, copy)</a><canvas id=qr style="background:#fff;border-radius:16px;padding:10px;max-width:100%"></canvas></div>
+  <div class=card style="text-align:center"><b id=lt dir=auto style="font-size:18px"></b><div class="mut small" style="margin:4px 0 6px">One fixed code for this lecture. It keeps working until <b id=lend>-</b> (2 hours), even if your phone is offline or you close this page.</div><div id=lgeo class="mut small" style="margin-bottom:12px"></div>
+   <canvas id=qr style="background:#fff;border-radius:16px;padding:10px;max-width:100%"></canvas>
+   <div class=acts style="margin-top:12px"><button class="btn sm" onclick=copyLink()>Copy link</button><button class="btn g sm" onclick=shareWA()>Send on WhatsApp</button><button class="btn g sm" onclick=dlQR()>Download QR</button></div>
+   <button class="btn" style="margin-top:10px" onclick=openProj()>Projector mode (full screen)</button>
+   <a id=tlink style="display:block;font-size:12px;color:var(--ac);margin-top:10px;word-break:break-all"></a>
+   <div id=lleft class="mut small" style="margin-top:6px"></div></div>
   <div class=card><div class=hd2><b>Students</b><span class="pill ok" id=cnt></span></div>
    <input id=sq placeholder="Search name or ID" oninput=drawRows('rows',LR,'sq') style="margin-top:12px"><div id=rows></div></div>
   <button class="btn r" onclick=endS()>End lecture</button>
  </div>
  <button class="btn g" style="margin-top:6px" onclick=out()>Sign out</button>
- </div><div class=credit>Made by Ibrahim Mohamed</div>
+ </div><div class=credit><b style="display:block;letter-spacing:.24em;font-size:10.5px;opacity:.95">MAX</b>Made by Ibrahim Mohamed</div>
 </div>
 <div id=adm class="scr wide hide">
  <div class=top><div class=hd2><div><small>Admin panel</small><h1 id=awho dir=auto></h1></div><button class="btn w sm" onclick=out()>Sign out</button></div></div>
@@ -139,7 +142,7 @@ h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)
    <button class=btn id=igo onclick=doImport()>Import</button>
   </div>
  </div>
- </div><div class=credit>Made by Ibrahim Mohamed</div>
+ </div><div class=credit><b style="display:block;letter-spacing:.24em;font-size:10.5px;opacity:.95">MAX</b>Made by Ibrahim Mohamed</div>
 </div>
 <div id=proj class=hide>
  <button class="btn g sm" style="position:absolute;top:14px;right:14px" onclick=closeProj()>Close</button>
@@ -147,9 +150,9 @@ h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)
  <canvas id=pqr></canvas>
  <div style="display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap">
   <div><div style="font-size:clamp(34px,7vw,84px);font-weight:800;color:#7fb0ff;line-height:1" id=pj_c>0</div><div class=mut style="font-size:clamp(13px,2vw,22px)">checked in</div></div>
-  <div><div style="font-size:clamp(26px,5vw,60px);font-weight:800;color:#fff;line-height:1" id=pj_n>10</div><div class=mut style="font-size:clamp(13px,2vw,22px)">seconds to new code</div></div>
+  <div><div style="font-size:clamp(20px,4vw,44px);font-weight:800;color:#fff;line-height:1" id=pj_n>-</div><div class=mut style="font-size:clamp(13px,2vw,22px)">time left</div></div>
  </div>
- <div class=mut style="font-size:clamp(14px,2vw,24px)">Scan with your phone camera and sign in</div><div class=credit>Made by Ibrahim Mohamed</div>
+ <div class=mut style="font-size:clamp(14px,2vw,24px)">Scan with your phone camera and sign in</div><div class=credit><b style="display:block;letter-spacing:.24em;font-size:10.5px;opacity:.95">MAX</b>Made by Ibrahim Mohamed</div>
 </div>
 <div id=pcards></div>
 <div id=app class="scr hide">
@@ -159,7 +162,7 @@ h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)
   <div id=v1>
    <div class=card><div class=hd2><div><div class="mut small">Overall attendance</div><div id=ovl class=mut style="font-size:12.5px;margin-top:2px">All your subjects</div></div><div class=rg id=ovr><b id=overall>-</b></div></div>
     <div class=cnts><div><b id=c_p style="color:var(--ok)">0</b><span>Present</span></div><div><b id=c_l style="color:var(--warn)">0</b><span>Late</span></div><div><b id=c_a style="color:var(--bad)">0</b><span>Absent</span></div><div><b id=c_e style="color:var(--ex)">0</b><span>Excused</span></div></div></div>
-   <div class="card" style="background:var(--card2);box-shadow:none"><div class=small style="color:var(--ac2)"><b>To register attendance:</b> scan the QR on the lecture screen with your phone camera, then sign in if asked.</div></div>
+   <div class="card" style="background:var(--card2);box-shadow:none"><div class=small style="color:var(--ac2)"><b>To register attendance:</b> open the link or scan the QR your doctor sends in the group. You must be inside the hall, and the code stops working 2 hours after the lecture starts.</div></div>
    <h3>My subjects</h3><div id=courses></div>
    <h3>Last 14 lectures</h3><div class=card><div class=heat id=heat></div><div class=mut style="display:flex;gap:12px;margin-top:10px;font-size:12px;flex-wrap:wrap"><span style="color:var(--ok)">&#9632; Present</span><span style="color:var(--warn)">&#9632; Late</span><span style="color:var(--bad)">&#9632; Absent</span><span style="color:var(--ex)">&#9632; Excused</span></div></div>
   </div>
@@ -169,10 +172,15 @@ h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)
   </div>
   <div id=v3 class=hide>
    <div class=card><div class=who><div class=ava id=av2></div><div><b id=who2 dir=auto></b><span class="mut small" id=sid2></span></div></div></div>
+   <div class=card><b>My profile</b><div class="mut small" style="margin:4px 0 10px">Your photo and seat number are seen only by your doctors and the admin.</div>
+    <div class=who style="margin-bottom:12px"><div class=ava id=me_av style="width:58px;height:58px;border-radius:16px;overflow:hidden;padding:0"></div><div><label>Photo</label><input type=file id=ph accept="image/*" onchange=pickPhoto() style="font-size:12.5px;padding:9px"><div class="mut small">JPG or PNG. It is resized before upload.</div></div></div>
+    <label>Seat number (رقم الجلوس)</label><input id=seat dir=auto placeholder="e.g. 27">
+    <div class=err id=perr></div>
+    <button class=btn onclick=saveSeat()>Save seat number</button></div>
    <div class=card><div class=small><b>Phone lock.</b> Your account is linked to the phone and browser you signed up with. If you changed phones, ask the admin to reset your device.</div></div>
    <button class="btn g" onclick=out()>Sign out</button>
   </div>
- </div><div class=credit>Made by Ibrahim Mohamed</div>
+ </div><div class=credit><b style="display:block;letter-spacing:.24em;font-size:10.5px;opacity:.95">MAX</b>Made by Ibrahim Mohamed</div>
  <div class=nav><div>
   <a id=n1 class=a onclick=stab(1)><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
   <a id=n2 onclick=stab(2)><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>History</a>
@@ -194,28 +202,30 @@ async function submit(){
   if(r.error)$('err').textContent=/database|invalid/i.test(r.error.message)?'Wrong ID or code, or the code was already used':r.error.message}
  else{r=await sb.auth.signInWithPassword({email:mail(id),password:pw});if(r.error)$('err').textContent='Wrong ID or password'}
  $('go').disabled=false;if(!r.error)load()}
-let SPC=null,SPN='',SID=null,T1=null,T2=null,T3=null,CS=null,PAST=false,LR=[],PR=[],PJ=false,LT=0,CCID='',CCN='';
+let SPC=null,SPN='',SID=null,T1=null,T2=null,T3=null,CS=null,PAST=false,LR=[],PR=[],PJ=false,LT=0,CCID='',CCN='',TOK=null,ENDS=null,UID=null,PHOTO=null,SEAT='',SGEO='',PMAP={};
 async function load(){
  const {data:{session}}=await sb.auth.getSession();if(!session)return;
- const {data:p}=await sb.from('profiles').select('full_name,university_id,role').eq('id',session.user.id).single();
+ const {data:p}=await sb.from('profiles').select('full_name,university_id,role,seat_no,photo_path').eq('id',session.user.id).single();
+ UID=session.user.id;PHOTO=p&&p.photo_path?p.photo_path:null;SEAT=p&&p.seat_no?p.seat_no:'';
  const n=p?p.full_name:'';const ini=n.split(' ').map(w=>w[0]).slice(0,2).join('');
  $('auth').className='hide';
  if(p&&p.role=='admin'){$('awho').textContent=n;document.body.classList.add('wide');$('adm').className='scr wide';loadAdmin();loadCourses();return}
  if(p&&p.role=='doctor'){$('doc').className='scr';$('dwho').textContent=n;$('dav').textContent=ini;
   const {data:c}=await sb.rpc('my_courses');
-  $('dlist').innerHTML=(c||[]).map(x=>`<div class=card><div class=who style="margin-bottom:12px"><div class=ava>&#127891;</div><div><b dir=auto>${esc(x.c_name)}</b><span class="mut small">${esc(x.c_code)}</span></div></div><div class=acts><button class="btn sm" style="flex:2" data-a=start data-c="${x.c_id}" data-n="${esc(x.c_name)}">Start lecture</button><button class="btn g sm" style="flex:1" data-a=rep data-c="${x.c_id}" data-n="${esc(x.c_name)}">Report</button><button class="btn g sm" style="flex:1" data-a=lect data-c="${x.c_id}" data-n="${esc(x.c_name)}">Lectures</button></div></div>`).join('')||'<div class="card mut">No subjects assigned to you yet</div>';return}
+  $('dlist').innerHTML=(c||[]).map(x=>`<div class=card><div class=who style="margin-bottom:12px"><div class=ava>&#127891;</div><div><b dir=auto>${esc(x.c_name)}</b><span class="mut small">${esc(x.c_code)}${x.o_token?' &middot; <b style="color:var(--ok)">live now</b>':''}</span></div></div><div class=acts>${x.o_token?`<button class="btn sm" style="flex:2" data-a=live data-s="${x.o_id}" data-t="${esc(x.o_token)}" data-e="${esc(x.o_ends||'')}" data-n="${esc(x.c_name)}">Open lecture screen</button>`:`<button class="btn sm" style="flex:2" data-a=start data-c="${x.c_id}" data-n="${esc(x.c_name)}">Start lecture</button>`}<button class="btn g sm" style="flex:1" data-a=rep data-c="${x.c_id}" data-n="${esc(x.c_name)}">Report</button><button class="btn g sm" style="flex:1" data-a=lect data-c="${x.c_id}" data-n="${esc(x.c_name)}">Lectures</button></div></div>`).join('')||'<div class="card mut">No subjects assigned to you yet</div>';return}
  const bd=await bindDev();
  if(bd!='ok'){const e=errMsg(bd);$('app').className='scr';$('app').innerHTML='<div class=top><div class=hd2><div><small>Attendance</small><h1>Blocked</h1></div></div></div><div class=pg>'+'<div class="card hero"><b style="font-size:18px">Device check</b><div style="margin-top:6px;font-size:14px">'+esc(e[0])+'</div><div dir=rtl style="margin-top:6px;font-size:14px">'+esc(e[1])+'</div></div><button class="btn g" onclick=out()>Sign out</button></div>';return}
  $('app').className='scr';
  const q=new URLSearchParams(location.search);
- if(q.get('s')&&q.get('t')){const r0=$('res');r0.className='card hero';r0.innerHTML='<b style="font-size:16px">Checking your location and device...</b>';
+ if(q.get('t')){const r0=$('res');r0.className='card hero';r0.innerHTML='<b style="font-size:16px">Checking your location and device...</b>';
   const pos=await getPos();const dev=await getDev(),fp=await getFp();
-  let rr=await sb.rpc('mark_attendance',{p_session:q.get('s'),p_token:q.get('t'),p_device:dev,p_fp:fp,p_lat:pos?pos.lat:null,p_lng:pos?pos.lng:null,p_acc:pos?pos.acc:null});
-  if(rr.error&&rr.error.code=='PGRST202')rr=await sb.rpc('mark_attendance',{p_session:q.get('s'),p_token:q.get('t')});
-  const error=rr.error;history.replaceState(null,'',location.pathname);
-  if(error){const e=errMsg(error.message);r0.innerHTML='<b style="font-size:18px">Not recorded</b><div style="opacity:.95;font-size:14px;margin-top:4px">'+esc(e[0])+'</div><div dir=rtl style="opacity:.95;font-size:14px;margin-top:4px">'+esc(e[1])+'</div>'}
-  else r0.innerHTML='<b style="font-size:18px">Attendance recorded &#10003;</b>'}
- $('who').textContent=n;$('sid').textContent=p?'ID '+p.university_id:'';$('av').textContent=ini;$('av2').textContent=ini;$('who2').textContent=n;$('sid2').textContent=p?'ID '+p.university_id:'';
+  const rr=await sb.rpc('scan_attendance',{p_token:q.get('t'),p_device:dev,p_fp:fp,p_lat:pos?pos.lat:null,p_lng:pos?pos.lng:null,p_acc:pos?pos.acc:null});
+  history.replaceState(null,'',location.pathname);
+  if(rr.error){const e=needsSql(rr.error)?['Check-in needs the latest SQL update (p10). Ask Ibrahim to run it, then scan again.','التسجيل محتاج تحديث قاعدة البيانات (p10)، كلم إبراهيم وبعدين امسح تاني']:errMsg(rr.error.message);
+   r0.innerHTML='<b style="font-size:18px">Not recorded</b><div style="opacity:.95;font-size:14px;margin-top:4px">'+esc(e[0])+'</div><div dir=rtl style="opacity:.95;font-size:14px;margin-top:4px">'+esc(e[1])+'</div>'}
+  else{const d=rr.data||{};
+   r0.innerHTML='<b style="font-size:18px">Attendance recorded &#10003;</b><div style="font-size:14px;margin-top:4px">'+esc(d.course||'')+' &middot; '+(d.status=='late'?'Late':'Present')+'</div>'+(d.percent!=null?'<div style="margin-top:10px;font-size:15px">Your attendance in this subject: <b style="font-size:20px">'+d.percent+'%</b><div style="opacity:.9;font-size:13px;margin-top:2px">'+d.attended+' of '+Math.max(0,d.held-d.excused)+' lectures</div></div>':'')}}
+ $('who').textContent=n;$('sid').textContent=p?'ID '+p.university_id:'';$('av').textContent=ini;$('av2').textContent=ini;$('who2').textContent=n;$('sid2').textContent=p?'ID '+p.university_id:'';$('seat').value=SEAT||'';showMyPhoto();
  const {data:st,error:e1}=await sb.rpc('my_stats');
  let hh=await sb.rpc('my_history'),HS=hh.data,e2=hh.error;
  if(e2){const o=await sb.rpc('my_recent');e2=o.error;HS=(o.data||[]).map(r=>({course_name:r.course_name,started_at:r.started_at,status:r.present?(r.is_late?'late':'present'):'absent',marked_at:null,minutes_late:null,via:null}))}
@@ -242,7 +252,7 @@ function drawHist(){const f=$('hf').value;const l=HIST.filter(h=>!f||h.course_na
   let info=h.status=='absent'?'No check-in':h.status=='excused'?'Excused by your doctor':h.marked_at?(h.via=='manual'?'Marked by your doctor':'Checked in '+tm(h.marked_at))+(h.status=='late'&&h.minutes_late!=null?' &middot; '+h.minutes_late+' min late':''):'';
   return `<div class=lec><div class=t><div style="min-width:0"><b dir=auto>${esc(h.course_name)}</b></div><span class="pill ${bc}">${bl}</span></div><div class=m><span>${esc(dd)}</span><span>Started ${tm(h.started_at)}</span></div><div class=m style="margin-top:4px"><span>${info}</span></div></div>`}).join('')||'<div class="card mut">No lectures yet</div>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=b.dataset;
- const f={start:()=>startS(d.c,d.n),lect:()=>lectures(d.c,d.n),rep:()=>report(d.c,d.n),mk:()=>mk(d.u),um:()=>um(d.u),past:()=>openPast(d.s,d.d),
+ const f={start:()=>startS(d.c,d.n),live:()=>openLive(d.s,d.t,d.e,d.n),lect:()=>lectures(d.c,d.n),rep:()=>report(d.c,d.n),mk:()=>mk(d.u),um:()=>um(d.u),past:()=>openPast(d.s,d.d),
   ex:()=>exc(d.u,true),unex:()=>exc(d.u,false),print:printCards,dl:dlList,sync:syncAll,rdev:()=>resetDev(d.u,d.n),del:()=>delPerson(d.u,d.n,d.c=='1'),adddoc:()=>setDoc(d.c,$('ds_'+d.c).value,true),rmdoc:()=>setDoc(d.c,d.u,false),ren:()=>renCourse(d.c,d.n,d.k),delc:()=>delCourse(d.c,d.n)}[d.a];if(f)f()});
 const DV=['dlist','rep','sl','pv','live','sp'];
 function showDoc(v){DV.forEach(x=>$(x).className=x==v?'':'hide')}
@@ -252,28 +262,49 @@ function startS(cid,name){SPC=cid;SPN=name;$('spt').textContent=name;$('sper').t
 async function startGo(){$('sper').textContent='';$('spgo').disabled=true;let pos=null;
  if(!$('sskip').checked){$('sper').textContent='Getting your location...';pos=await getPos();
   if(!pos){$('sper').textContent='Could not get your location. Allow location for this site and try again, or tick Skip.';$('spgo').disabled=false;return}
-  if(pos.acc>150&&!confirm('GPS is weak (about '+Math.round(pos.acc)+' m). Continue anyway?')){$('sper').textContent='';$('spgo').disabled=false;return}}
+  if(pos.acc>120&&!confirm('GPS is weak (about '+Math.round(pos.acc)+' m). Students may be rejected, or accepted from outside the hall. Continue anyway?')){$('sper').textContent='';$('spgo').disabled=false;return}}
  const rad=pos?+$('srad').value:null;
- let r=await sb.rpc('start_session',{p_course:SPC,p_lat:pos?pos.lat:null,p_lng:pos?pos.lng:null,p_radius:rad,p_acc:pos?pos.acc:null});
- if(r.error&&r.error.code=='PGRST202')r=await sb.rpc('start_session',{p_course:SPC});
- $('spgo').disabled=false;if(r.error){$('sper').textContent=r.error.message;return}
- SID=r.data;CS=r.data;PAST=false;showDoc('live');$('lt').textContent=SPN;
- $('lgeo').textContent=pos?'Location check ON: within '+rad+' m of this phone (GPS +/- '+Math.round(pos.acc)+' m)':'Location check is OFF for this lecture';
- await tick();T1=setInterval(tick,10000);T2=setInterval(rows,5000);rows()}
-async function tick(){const {data}=await sb.rpc('current_token',{p_session:SID});if(!data)return;
- const u=location.origin+location.pathname+'?s='+SID+'&t='+data;$('tlink').href=u;LT=Date.now();
- drawQR(u,'qr','260px');if(PJ)drawQR(u,'pqr','min(62vh,80vw)')}
+ const r=await sb.rpc('start_session',{p_course:SPC,p_lat:pos?pos.lat:null,p_lng:pos?pos.lng:null,p_radius:rad,p_acc:pos?pos.acc:null});
+ $('spgo').disabled=false;
+ if(r.error){$('sper').textContent=needsSql(r.error)?'Starting a lecture needs the latest SQL update (p10). Run it, then try again.':r.error.message;return}
+ const row=Array.isArray(r.data)?r.data[0]:r.data;
+ if(!row||!row.s_token){$('sper').textContent='Unexpected answer from the server. Run the latest SQL update (p10) and try again.';return}
+ SGEO=pos?'Hall zone ON: '+rad+' m around this phone (GPS +/- '+Math.round(pos.acc)+' m)':'Location check is OFF for this lecture';
+ openLive(row.s_id,row.s_token,row.s_ends,SPN)}
+function needsSql(e){return !!e&&(e.code=='PGRST202'||/Could not find the function|does not exist|schema cache/i.test(e.message||''))}
+function openLive(sid,tok,ends,name){SID=sid;CS=sid;TOK=tok;ENDS=ends||null;PAST=false;if(name)SPN=name;PJ=false;
+ $('proj').className='hide';$('lt').textContent=SPN;showDoc('live');drawLive();
+ clearInterval(T1);clearInterval(T2);T1=setInterval(liveTick,1000);T2=setInterval(rows,5000);rows()}
+function qrUrl(){return TOK?location.origin+location.pathname+'?t='+TOK:''}
+function drawLive(){const u=qrUrl();if(!u)return;
+ $('tlink').href=u;$('tlink').textContent=u;
+ $('lend').textContent=ENDS?new Date(ENDS).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'-';
+ $('lgeo').textContent=SGEO;
+ drawQR(u,'qr','260px');if(PJ)drawQR(u,'pqr','min(62vh,80vw)');liveTick()}
+function leftMs(){return ENDS?new Date(ENDS).getTime()-Date.now():null}
+function fmtLeft(ms){if(ms<=0)return 'Closed';const m=Math.ceil(ms/60000),h=Math.floor(m/60);return h?h+' h '+(m%60)+' min':m+' min'}
+function liveTick(){const ms=leftMs();
+ $('lleft').textContent=ms==null?'':(ms<=0?'This lecture is closed.':'Time left: '+fmtLeft(ms));
+ if(PJ)$('pj_n').textContent=ms==null?'-':(ms<=0?'Closed':fmtLeft(ms));
+ if(ms!=null&&ms<=0)clearInterval(T1)}
+async function copyLink(){const u=qrUrl();if(!u)return;try{await navigator.clipboard.writeText(u);alert('Link copied. Paste it in the WhatsApp group.')}catch(e){prompt('Copy this link:',u)}}
+function shareWA(){const u=qrUrl();if(!u)return;const t='Attendance - '+SPN+'\nCheck in here: '+u;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
+function dlQR(){const c=$('qr');if(!c.width)return;const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='MAX-QR-'+(SPN||'lecture').replace(/[^\w\u0600-\u06FF]+/g,'-')+'.png';document.body.appendChild(a);a.click();a.remove()}
 function drawQR(text,id,size){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),px=8,mg=2,c=$(id),s=(n+mg*2)*px;c.width=s;c.height=s;c.style.width=size;c.style.height=size;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,s,s);g.fillStyle='#000';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect((x+mg)*px,(y+mg)*px,px,px)}
-function openProj(){PJ=true;$('proj').className='';$('pj_t').textContent=$('lt').textContent;try{document.documentElement.requestFullscreen()}catch(e){}
- tick();drawProjCount();clearInterval(T3);T3=setInterval(()=>{$('pj_n').textContent=Math.max(0,10-Math.floor((Date.now()-LT)/1000))},500)}
+function openProj(){if(!TOK)return;PJ=true;$('proj').className='';$('pj_t').textContent=SPN;drawQR(qrUrl(),'pqr','min(62vh,80vw)');
+ try{document.documentElement.requestFullscreen()}catch(e){}
+ drawProjCount();liveTick();clearInterval(T3);T3=setInterval(liveTick,1000)}
 function closeProj(){PJ=false;clearInterval(T3);$('proj').className='hide';try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
 function drawProjCount(){const pr=LR.filter(isP).length;$('pj_c').textContent=pr+' / '+LR.length}
 const isP=r=>r.marked_at&&!r.is_excused;
 function pillOf(r){if(r.is_excused)return '<span class="pill ex">Excused</span>';return (r.marked_at&&r.is_suspect?'<span class="pill bd" title="Another student registered from a device that looks the same">Same device?</span>':'')+(r.marked_at?(r.method=='manual'?'<span class="pill wn">Manual</span>':r.is_late?'<span class="pill wn">Late</span>':'<span class="pill ok">Present</span>'):'<span class="pill bd">Absent</span>')}
 function btnOf(r){const u=esc(r.university_id);if(r.is_excused)return `<button class="btn g sm" data-a=unex data-u="${u}">Undo</button>`;return !r.marked_at?`<button class="btn sm" data-a=mk data-u="${u}">Present</button><button class="btn g sm" data-a=ex data-u="${u}">Excuse</button>`:r.method=='manual'?`<button class="btn g sm" data-a=um data-u="${u}">Undo</button>`:''}
+function avaOf(name,url){return url?`<div class=ava style="padding:0;overflow:hidden"><img src="${url}" alt="" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>`:`<div class=ava dir=auto>${esc((name||'?').trim()[0]||'?')}</div>`}
+function seatOf(r){return r.seat_no?' &middot; seat '+esc(r.seat_no):''}
 function drawRows(cid,data,qid){const q=($(qid).value||'').toLowerCase();
- $(cid).innerHTML=data.filter(r=>!q||(r.full_name+' '+r.university_id).toLowerCase().includes(q)).map(r=>`<div class=row style="flex-wrap:wrap"><div class=who><div class=ava dir=auto>${esc((r.full_name||'?').trim()[0]||'?')}</div><div><b dir=auto>${esc(r.full_name)}</b><span class="mut small">${esc(r.university_id)}</span></div></div><span class=acts style="align-items:center">${pillOf(r)}${btnOf(r)}</span></div>`).join('')||'<div class=mut style="padding:8px 0">No students</div>'}
+ $(cid).innerHTML=data.filter(r=>!q||(r.full_name+' '+r.university_id+(r.seat_no||'')).toLowerCase().includes(q)).map(r=>`<div class=row style="flex-wrap:wrap"><div class=who>${avaOf(r.full_name,PMAP[r.photo_path])}<div><b dir=auto>${esc(r.full_name)}</b><span class="mut small">${esc(r.university_id)}${seatOf(r)}</span></div></div><span class=acts style="align-items:center">${pillOf(r)}${btnOf(r)}</span></div>`).join('')||'<div class=mut style="padding:8px 0">No students</div>'}
 async function rows(){const {data}=await sb.rpc('session_roster',{p_session:SID});if(!data)return;LR=data;
+ PMAP=await photoMap(data.map(r=>r.photo_path));
  $('cnt').textContent=data.filter(isP).length+' / '+data.length;drawRows('rows',LR,'sq');if(PJ)drawProjCount()}
 async function refresh(){if(PAST)await loadPast();else await rows()}
 async function mk(u){const {error}=await sb.rpc('doctor_mark',{p_session:CS,p_uid:u});if(error)alert(error.message);refresh()}
@@ -283,15 +314,15 @@ async function lectures(cid,name){const {data,error}=await sb.rpc('doctor_sessio
  $('slt').textContent=name;showDoc('sl');
  $('slrows').innerHTML=(data||[]).map(s=>{const d=new Date(s.s_started).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});return `<div class=row data-a=past data-s="${s.s_id}" data-d="${esc(d)}" style="cursor:pointer"><span>${esc(d)}</span><span style="display:flex;gap:6px"><span class="pill ${s.s_status=='open'?'wn':'ok'}">${s.s_status=='open'?'Open':'Ended'}</span><span class="pill ok">${s.s_present} / ${s.s_total}</span></span></div>`}).join('')||'<div class=mut>No lectures yet</div>'}
 async function openPast(sid,label){CS=sid;PAST=true;$('pvt').textContent=label;$('pq').value='';showDoc('pv');await loadPast()}
-async function loadPast(){const {data,error}=await sb.rpc('session_roster',{p_session:CS});if(error){alert(error.message);return}PR=data||[];drawRows('prows',PR,'pq')}
+async function loadPast(){const {data,error}=await sb.rpc('session_roster',{p_session:CS});if(error){alert(error.message);return}PR=data||[];PMAP=await photoMap(PR.map(r=>r.photo_path));drawRows('prows',PR,'pq')}
 let RD=[],RF=0,RN='';
 async function report(cid,name){const {data,error}=await sb.rpc('course_report',{p_course:cid});if(error){alert(error.message);return}
- RD=data||[];RN=name;RF=0;$('rt').textContent=name;$('rsum').textContent='Lectures held: '+(RD.length?RD[0].total:0)+' · Students: '+RD.length+' · Below 75%: '+RD.filter(r=>pct(r)!==null&&pct(r)<75).length;showDoc('rep');drawRep()}
+ RD=data||[];RN=name;RF=0;PMAP=await photoMap(RD.map(r=>r.photo_path));$('rt').textContent=name;$('rsum').textContent='Lectures held: '+(RD.length?RD[0].total:0)+' · Students: '+RD.length+' · Below 75%: '+RD.filter(r=>pct(r)!==null&&pct(r)<75).length;showDoc('rep');drawRep()}
 function flt(v){RF=v;drawRep()}
 function pct(r){const d=r.total-(+r.excused||0);return d>0?Math.round(100*r.attended/d):null}
 function drawRep(){const q=$('rq').value.toLowerCase();
  const rws=RD.filter(r=>(!q||(r.full_name+r.university_id).toLowerCase().includes(q))&&(!RF||(pct(r)!==null&&pct(r)<75)));
- $('rrows').innerHTML=rws.map(r=>{const p=pct(r),e=+r.excused||0,l=+r.late||0;return `<div class=row><div class=who><div class=ava dir=auto>${esc((r.full_name||'?').trim()[0]||'?')}</div><div><b dir=auto>${esc(r.full_name)}</b><span class="mut small">${esc(r.university_id)} &middot; ${r.attended-l} present, ${l} late, ${r.total-r.attended-e} absent${e?', '+e+' excused':''}</span></div></div><span class="pill ${p===null?'ex':p<65?'bd':p<75?'wn':'ok'}">${p===null?'-':p+'%'}</span></div>`}).join('')||'<div class=mut>No students</div>'}
+ $('rrows').innerHTML=rws.map(r=>{const p=pct(r),e=+r.excused||0,l=+r.late||0;return `<div class=row><div class=who>${avaOf(r.full_name,PMAP[r.photo_path])}<div><b dir=auto>${esc(r.full_name)}</b><span class="mut small">${esc(r.university_id)}${seatOf(r)} &middot; ${r.attended-l} present, ${l} late, ${r.total-r.attended-e} absent${e?', '+e+' excused':''}</span></div></div><span class="pill ${p===null?'ex':p<65?'bd':p<75?'wn':'ok'}">${p===null?'-':p+'%'}</span></div>`}).join('')||'<div class=mut>No students</div>'}
 function dlf(name,lines){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}));a.download=name;a.click()}
 function csv(){dlf(RN+'.csv',['ID,Name,Present,Late,Absent,Excused,Held,Percent'].concat(RD.map(r=>[r.university_id,'"'+r.full_name+'"',r.attended-(+r.late||0),(+r.late||0),r.total-r.attended-(+r.excused||0),(+r.excused||0),r.total,pct(r)===null?'':pct(r)].join(','))))}
 async function endS(){await sb.rpc('end_session',{p_session:SID});clearInterval(T1);clearInterval(T2);location.reload()}
@@ -311,9 +342,40 @@ async function getFp(){try{const c=document.createElement('canvas');c.width=200;
  const s=[navigator.userAgent,navigator.platform,navigator.language,screen.width,screen.height,screen.colorDepth,devicePixelRatio,navigator.hardwareConcurrency,navigator.deviceMemory,Intl.DateTimeFormat().resolvedOptions().timeZone,c.toDataURL(),gl].join('|');
  const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return null}}
 function getPos(){return new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}),()=>res(null),{enableHighAccuracy:true,timeout:15000,maximumAge:0})})}
-const EM=[[/CLOSED|closed/,'This lecture is closed or not yours.','المحاضرة مقفولة أو مش بتاعتك'],[/EXPIRED|expired|invalid/,'The code expired. Scan the screen again.','انتهت صلاحية الباركود، امسح الكود المحدّث'],[/OUT_OF_RANGE/,'You are outside the lecture location.','أنت خارج النطاق الجغرافي للمحاضرة'],[/NO_LOCATION/,'Location is required. Allow location for this site, then scan again.','لازم تسمح بالموقع للموقع ده وبعدين امسح تاني'],[/LOW_ACCURACY/,'GPS signal is too weak. Move near a window and scan again.','إشارة الموقع ضعيفة، قرّب من شباك وجرّب تاني'],[/DEVICE_USED_SESSION/,'This phone already recorded attendance for another student in this lecture.','تم تسجيل الحضور من هذا الهاتف بالفعل لطالب آخر في هذه المحاضرة'],[/DEVICE_MISMATCH/,'This account is linked to another device. Open the site on your own phone and browser, or ask the admin to reset your device.','هذا الحساب مرتبط بجهاز آخر. استخدم تليفونك والمتصفح اللي سجلت منه أو اطلب من الأدمن إعادة ضبط الجهاز'],[/DEVICE_USED/,'This phone is already linked to another student account.','هذا الهاتف مرتبط بحساب طالب آخر'],[/NO_DEVICE/,'Could not identify this device. Allow cookies and storage, then try again.','تعذر التعرف على الجهاز، فعّل التخزين وجرّب تاني']];
+const EM=[[/CLOSED|closed/,'This lecture is closed or not yours.','المحاضرة مقفولة أو مش بتاعتك'],[/EXPIRED|expired|invalid/,'The code expired. Scan the screen again.','انتهت صلاحية الباركود، امسح الكود المحدّث'],[/OUT_OF_RANGE/,'You are outside the lecture location.','أنت خارج النطاق الجغرافي للمحاضرة'],[/NO_LOCATION/,'Location is required. Allow location for this site, then scan again.','لازم تسمح بالموقع للموقع ده وبعدين امسح تاني'],[/LOW_ACCURACY/,'GPS signal is too weak. Move near a window and scan again.','إشارة الموقع ضعيفة، قرّب من شباك وجرّب تاني'],[/DEVICE_USED_SESSION/,'This phone already recorded attendance for another student in this lecture.','تم تسجيل الحضور من هذا الهاتف بالفعل لطالب آخر في هذه المحاضرة'],[/DEVICE_MISMATCH/,'This account is linked to another device. Open the site on your own phone and browser, or ask the admin to reset your device.','هذا الحساب مرتبط بجهاز آخر. استخدم تليفونك والمتصفح اللي سجلت منه أو اطلب من الأدمن إعادة ضبط الجهاز'],[/DEVICE_USED/,'This phone is already linked to another student account.','هذا الهاتف مرتبط بحساب طالب آخر'],[/NO_DEVICE/,'Could not identify this device. Allow cookies and storage, then try again.','تعذر التعرف على الجهاز، فعّل التخزين وجرّب تاني'],[/INVALID_LINK/,'This link is not a lecture link. Ask your doctor for the current one.','اللينك ده مش بتاع محاضرة، خد اللينك الصح من الدكتور'],[/NOT_ENROLLED/,'You are not enrolled in this subject.','أنت مش مسجل في المادة دي'],[/EXPIRED|expired/,'This lecture has ended. The code stopped working 2 hours after the start.','المحاضرة خلصت، الكود بيقف بعد ساعتين من البداية']];
 function errMsg(m){for(const e of EM)if(e[0].test(m))return [e[1],e[2]];return [m,'']}
 async function bindDev(){const {data,error}=await sb.rpc('bind_device',{p_device:await getDev(),p_fp:await getFp()});if(error)return 'ok';return data||'ok'}
+/* ---------- photos + profile ---------- */
+async function photoMap(paths){const m={};const list=[...new Set((paths||[]).filter(Boolean))];if(!list.length)return m;
+ try{const {data}=await sb.storage.from('student-photos').createSignedUrls(list,3600);(data||[]).forEach(x=>{if(x&&x.signedUrl)m[x.path]=x.signedUrl})}catch(e){}
+ return m}
+function pickPhoto(){const f=$('ph').files[0];if(!f)return;$('perr').textContent='';
+ if(!/^image\//.test(f.type)){$('perr').textContent='Choose an image file';return}
+ if(f.size>8*1024*1024){$('perr').textContent='Image is too large (max 8 MB)';return}
+ const img=new Image(),u=URL.createObjectURL(f);
+ img.onload=()=>{const c=document.createElement('canvas'),mx=480,k=Math.min(1,mx/Math.max(img.width,img.height));
+  c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  c.toBlob(b=>upPhoto(b),'image/jpeg',0.86)};
+ img.onerror=()=>{$('perr').textContent='Could not read that image';URL.revokeObjectURL(u)};
+ img.src=u}
+async function upPhoto(blob){if(!blob){$('perr').textContent='Could not read that image';return}
+ $('perr').textContent='Uploading...';const path=UID+'/photo.jpg';
+ const {error}=await sb.storage.from('student-photos').upload(path,blob,{upsert:true,contentType:'image/jpeg'});
+ if(error){$('perr').textContent=/bucket|not found|row-level/i.test(error.message)?'Photo storage needs the latest SQL update (p10).':error.message;return}
+ const {error:e2}=await sb.rpc('set_my_profile',{p_seat:null,p_photo:path});
+ if(e2){$('perr').textContent=needsSql(e2)?'Run the latest SQL update (p10) first.':e2.message;return}
+ PHOTO=path;$('perr').style.color='var(--ok)';$('perr').textContent='Photo saved';
+ setTimeout(()=>{$('perr').style.color=''},4000);showMyPhoto()}
+async function showMyPhoto(){if(!PHOTO||!$('me_av'))return;
+ try{const {data}=await sb.storage.from('student-photos').createSignedUrl(PHOTO,3600);
+  if(data&&data.signedUrl){const im='<img src="'+data.signedUrl+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:16px">';
+   $('me_av').innerHTML=im;if($('av2'))$('av2').innerHTML=im.replace('border-radius:16px','border-radius:12px')}}catch(e){}}
+async function saveSeat(){const v=$('seat').value.trim();$('perr').style.color='';$('perr').textContent='Saving...';
+ const {error}=await sb.rpc('set_my_profile',{p_seat:v,p_photo:null});
+ if(error){$('perr').textContent=needsSql(error)?'Seat number needs the latest SQL update (p10).':error.message;return}
+ SEAT=v;$('perr').style.color='var(--ok)';$('perr').textContent=v?'Seat number saved: '+v:'Seat number cleared';
+ setTimeout(()=>{$('perr').style.color=''},4000)}
 /* ---------- admin ---------- */
 let AD=[],CL=[];
 function atab(n){[1,2,3].forEach(i=>{$('ap'+i).className=i==n?'':'hide';$('at'+i).className=i==n?'a':''})}
@@ -321,7 +383,7 @@ function stats(){$('s1').textContent=AD.length;$('s2').textContent=AD.filter(r=>
 async function loadAdmin(){const {data,error}=await sb.rpc('admin_list_roster');if(error){$('alist').innerHTML='<div class=mut>'+esc(error.message)+'</div>';return}AD=data||[];drawAdmin();stats()}
 function filt(){const q=($('aq').value||'').toLowerCase(),f=$('af').value,u=$('au').checked;return AD.filter(r=>(f=='all'||r.r_role==f)&&(!u||!r.r_claimed)&&(!q||(r.r_name+' '+r.r_id).toLowerCase().includes(q)))}
 function drawAdmin(){const l=filt();$('acnt').textContent=l.length+' / '+AD.length;
- $('alist').innerHTML=l.slice(0,300).map(r=>`<div class=row style="flex-wrap:wrap"><div class=who><div class=ava dir=auto>${esc((r.r_name||'?').trim()[0]||'?')}</div><div><b dir=auto>${esc(r.r_name)}</b><span class="mut small">${esc(r.r_id)} &middot; <span class=code>${esc(r.r_code)}</span></span></div></div><span class=acts style="align-items:center"><span class="pill ${r.r_claimed?'ok':'wn'}">${r.r_claimed?(r.r_dev?'Signed up &middot; phone linked':'Signed up'):'Waiting'}</span>${r.r_dev?`<button class="btn g sm" data-a=rdev data-u="${esc(r.r_id)}" data-n="${esc(r.r_name)}">Reset device</button>`:''}${r.r_role=='admin'?'':`<button class="btn r sm" data-a=del data-u="${esc(r.r_id)}" data-n="${esc(r.r_name)}" data-c="${r.r_claimed?1:0}">Delete</button>`}</span></div>`).join('')+(l.length>300?'<div class=mut style="padding:8px 0">Showing the first 300. Use search.</div>':'')||'<div class=mut>Nobody yet. Use the Import tab.</div>'}
+ $('alist').innerHTML=l.slice(0,300).map(r=>`<div class=row style="flex-wrap:wrap"><div class=who><div class=ava dir=auto>${esc((r.r_name||'?').trim()[0]||'?')}</div><div><b dir=auto>${esc(r.r_name)}</b><span class="mut small">${esc(r.r_id)} &middot; <span class=code>${esc(r.r_code)}</span>${r.r_seat?" &middot; seat "+esc(r.r_seat):""}</span></div></div><span class=acts style="align-items:center"><span class="pill ${r.r_claimed?'ok':'wn'}">${r.r_claimed?(r.r_dev?'Signed up &middot; phone linked':'Signed up'):'Waiting'}</span>${r.r_dev?`<button class="btn g sm" data-a=rdev data-u="${esc(r.r_id)}" data-n="${esc(r.r_name)}">Reset device</button>`:''}${r.r_role=='admin'?'':`<button class="btn r sm" data-a=del data-u="${esc(r.r_id)}" data-n="${esc(r.r_name)}" data-c="${r.r_claimed?1:0}">Delete</button>`}</span></div>`).join('')+(l.length>300?'<div class=mut style="padding:8px 0">Showing the first 300. Use search.</div>':'')||'<div class=mut>Nobody yet. Use the Import tab.</div>'}
 const HDR=/^(name|full name|student name|id|student id|number|no\.?|serial|code|الاسم|اسم|الإسم|اسم الطالب|الاسم الرباعي|رقم|الرقم|كود|الكود|م|ت|مسلسل|رقم الطالب|رقم الجلوس)$/i;
 function parseCSV(t){t=t.replace(/^\uFEFF/,'');const fl=t.split(/\r?\n/).find(l=>l.trim())||'';
  const d=[',',';','\t'].map(x=>[x,fl.split(x).length]).sort((a,b)=>b[1]-a[1])[0];const dl=d[1]>1?d[0]:',';
