@@ -45,6 +45,14 @@ label{font-size:13px;color:var(--mut);font-weight:600}
 h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:18px 2px 10px}
 .credit{text-align:center;color:var(--mut);font-size:12px;letter-spacing:.02em;padding:22px 0 8px;opacity:.85}
 #proj .credit{color:#9db4e8;padding:4px 0 0}
+body.lock{overflow:hidden}
+#scanov{position:fixed;inset:0;background:#000;z-index:30;display:flex;flex-direction:column}
+#scanov.hide{display:none!important}
+#scanov video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#scanov .sframe{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:68vw;max-width:320px;aspect-ratio:1/1;border:3px solid #fff;border-radius:22px}
+#scanov .shint{position:absolute;left:0;right:0;top:16px;text-align:center;color:#fff;font-size:13.5px;padding:0 88px;text-shadow:0 1px 3px #000;line-height:1.35}
+#scanov .sclose{position:absolute;top:12px;right:12px;width:auto}
+#scanov .sbar{position:absolute;left:0;right:0;bottom:0;padding:14px 16px 18px;background:linear-gradient(#0000,#000c)}
 .hero{background:var(--hero);color:#fff;border:0}
 #proj{position:fixed;inset:0;background:#001240;color:#fff;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px}
 #proj .mut{color:#9db4e8}#proj.hide{display:none}#proj canvas{background:#fff;border-radius:24px;padding:14px}
@@ -154,6 +162,16 @@ h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)
  </div>
  <div class=mut style="font-size:clamp(14px,2vw,24px)">Scan with your phone camera and sign in</div><div class=credit><b style="display:block;letter-spacing:.24em;font-size:10.5px;opacity:.95">MAX</b>Made by Ibrahim Mohamed</div>
 </div>
+<div id=scanov class=hide>
+ <video id=vid playsinline muted autoplay></video>
+ <div class=sframe></div>
+ <div class=shint id=scanhint>Point the camera at the lecture QR code</div>
+ <button class="btn w sm sclose" onclick=closeScan()>Close</button>
+ <div class=sbar>
+  <div style="color:#cfe0ff;font-size:12.5px;margin-bottom:6px">No camera? Paste the lecture link here.</div>
+  <div class=inl><input id=spaste placeholder="https://...?t=..." style="margin:0;background:#ffffff1a;border-color:#ffffff40;color:#fff"><button class="btn sm" onclick=pasteScan()>Go</button></div>
+ </div>
+</div>
 <div id=pcards></div>
 <div id=app class="scr hide">
  <div class=top><div class=hd2><div><small>Welcome back</small><h1 id=who dir=auto></h1><small id=sid></small></div><div class=av id=av></div></div></div>
@@ -162,7 +180,7 @@ h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)
   <div id=v1>
    <div class=card><div class=hd2><div><div class="mut small">Overall attendance</div><div id=ovl class=mut style="font-size:12.5px;margin-top:2px">All your subjects</div></div><div class=rg id=ovr><b id=overall>-</b></div></div>
     <div class=cnts><div><b id=c_p style="color:var(--ok)">0</b><span>Present</span></div><div><b id=c_l style="color:var(--warn)">0</b><span>Late</span></div><div><b id=c_a style="color:var(--bad)">0</b><span>Absent</span></div><div><b id=c_e style="color:var(--ex)">0</b><span>Excused</span></div></div></div>
-   <div class="card" style="background:var(--card2);box-shadow:none"><div class=small style="color:var(--ac2)"><b>To register attendance:</b> open the link or scan the QR your doctor sends in the group. You must be inside the hall, and the code stops working 2 hours after the lecture starts.</div></div>
+   <div class=card><b style="font-size:16px">Check in to a lecture</b><div class="mut small" style="margin:6px 0 11px">Scan the QR on the lecture screen or the one your doctor sent in the group. You must be inside the hall, and the code stops working 2 hours after the lecture starts.</div><button class=btn onclick=openScan()>Scan QR with the camera</button></div>
    <h3>My subjects</h3><div id=courses></div>
    <h3>Last 14 lectures</h3><div class=card><div class=heat id=heat></div><div class=mut style="display:flex;gap:12px;margin-top:10px;font-size:12px;flex-wrap:wrap"><span style="color:var(--ok)">&#9632; Present</span><span style="color:var(--warn)">&#9632; Late</span><span style="color:var(--bad)">&#9632; Absent</span><span style="color:var(--ex)">&#9632; Excused</span></div></div>
   </div>
@@ -217,14 +235,7 @@ async function load(){
  if(bd!='ok'){const e=errMsg(bd);$('app').className='scr';$('app').innerHTML='<div class=top><div class=hd2><div><small>Attendance</small><h1>Blocked</h1></div></div></div><div class=pg>'+'<div class="card hero"><b style="font-size:18px">Device check</b><div style="margin-top:6px;font-size:14px">'+esc(e[0])+'</div><div dir=rtl style="margin-top:6px;font-size:14px">'+esc(e[1])+'</div></div><button class="btn g" onclick=out()>Sign out</button></div>';return}
  $('app').className='scr';
  const q=new URLSearchParams(location.search);
- if(q.get('t')){const r0=$('res');r0.className='card hero';r0.innerHTML='<b style="font-size:16px">Checking your location and device...</b>';
-  const pos=await getPos();const dev=await getDev(),fp=await getFp();
-  const rr=await sb.rpc('scan_attendance',{p_token:q.get('t'),p_device:dev,p_fp:fp,p_lat:pos?pos.lat:null,p_lng:pos?pos.lng:null,p_acc:pos?pos.acc:null});
-  history.replaceState(null,'',location.pathname);
-  if(rr.error){const e=needsSql(rr.error)?['Check-in needs the latest SQL update (p10). Ask Ibrahim to run it, then scan again.','التسجيل محتاج تحديث قاعدة البيانات (p10)، كلم إبراهيم وبعدين امسح تاني']:errMsg(rr.error.message);
-   r0.innerHTML='<b style="font-size:18px">Not recorded</b><div style="opacity:.95;font-size:14px;margin-top:4px">'+esc(e[0])+'</div><div dir=rtl style="opacity:.95;font-size:14px;margin-top:4px">'+esc(e[1])+'</div>'}
-  else{const d=rr.data||{};
-   r0.innerHTML='<b style="font-size:18px">Attendance recorded &#10003;</b><div style="font-size:14px;margin-top:4px">'+esc(d.course||'')+' &middot; '+(d.status=='late'?'Late':'Present')+'</div>'+(d.percent!=null?'<div style="margin-top:10px;font-size:15px">Your attendance in this subject: <b style="font-size:20px">'+d.percent+'%</b><div style="opacity:.9;font-size:13px;margin-top:2px">'+d.attended+' of '+Math.max(0,d.held-d.excused)+' lectures</div></div>':'')}}
+ if(q.get('t')){const tk=parseToken(q.get('t'));history.replaceState(null,'',location.pathname);if(tk)await doScan(tk)}
  $('who').textContent=n;$('sid').textContent=p?'ID '+p.university_id:'';$('av').textContent=ini;$('av2').textContent=ini;$('who2').textContent=n;$('sid2').textContent=p?'ID '+p.university_id:'';$('seat').value=SEAT||'';showMyPhoto();
  const {data:st,error:e1}=await sb.rpc('my_stats');
  let hh=await sb.rpc('my_history'),HS=hh.data,e2=hh.error;
@@ -345,6 +356,51 @@ function getPos(){return new Promise(res=>{if(!navigator.geolocation)return res(
 const EM=[[/CLOSED|closed/,'This lecture is closed or not yours.','المحاضرة مقفولة أو مش بتاعتك'],[/EXPIRED|expired|invalid/,'The code expired. Scan the screen again.','انتهت صلاحية الباركود، امسح الكود المحدّث'],[/OUT_OF_RANGE/,'You are outside the lecture location.','أنت خارج النطاق الجغرافي للمحاضرة'],[/NO_LOCATION/,'Location is required. Allow location for this site, then scan again.','لازم تسمح بالموقع للموقع ده وبعدين امسح تاني'],[/LOW_ACCURACY/,'GPS signal is too weak. Move near a window and scan again.','إشارة الموقع ضعيفة، قرّب من شباك وجرّب تاني'],[/DEVICE_USED_SESSION/,'This phone already recorded attendance for another student in this lecture.','تم تسجيل الحضور من هذا الهاتف بالفعل لطالب آخر في هذه المحاضرة'],[/DEVICE_MISMATCH/,'This account is linked to another device. Open the site on your own phone and browser, or ask the admin to reset your device.','هذا الحساب مرتبط بجهاز آخر. استخدم تليفونك والمتصفح اللي سجلت منه أو اطلب من الأدمن إعادة ضبط الجهاز'],[/DEVICE_USED/,'This phone is already linked to another student account.','هذا الهاتف مرتبط بحساب طالب آخر'],[/NO_DEVICE/,'Could not identify this device. Allow cookies and storage, then try again.','تعذر التعرف على الجهاز، فعّل التخزين وجرّب تاني'],[/INVALID_LINK/,'This link is not a lecture link. Ask your doctor for the current one.','اللينك ده مش بتاع محاضرة، خد اللينك الصح من الدكتور'],[/NOT_ENROLLED/,'You are not enrolled in this subject.','أنت مش مسجل في المادة دي'],[/EXPIRED|expired/,'This lecture has ended. The code stopped working 2 hours after the start.','المحاضرة خلصت، الكود بيقف بعد ساعتين من البداية']];
 function errMsg(m){for(const e of EM)if(e[0].test(m))return [e[1],e[2]];return [m,'']}
 async function bindDev(){const {data,error}=await sb.rpc('bind_device',{p_device:await getDev(),p_fp:await getFp()});if(error)return 'ok';return data||'ok'}
+/* ---------- in-page QR scanner ---------- */
+let SCANSTREAM=null,SCANTIMER=null,SCANDET=null,SCANCAN=null,SCANBUSY=false,SCANJSR=null;
+function parseToken(v){if(!v)return null;v=String(v).trim();
+ const m=v.match(/[?&]t=([A-Za-z0-9]+)/);if(m)return m[1];
+ if(/^[A-Za-z0-9]{16,64}$/.test(v))return v;return null}
+function loadJsQR(){if(window.jsQR)return Promise.resolve(true);if(SCANJSR)return SCANJSR;
+ SCANJSR=new Promise(res=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+  sc.onload=()=>res(!!window.jsQR);sc.onerror=()=>res(false);document.head.appendChild(sc)});return SCANJSR}
+async function openScan(){$('scanov').className='';document.body.classList.add('lock');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('scanhint').textContent='This browser cannot open the camera. Paste the lecture link below instead.';return}
+ $('scanhint').textContent='Starting the camera...';
+ try{SCANSTREAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}
+ catch(e){const n=(e&&e.name)||'';
+  $('scanhint').textContent=/NotAllowed|Security/i.test(n)?'Camera permission is blocked. Allow the camera for this site in your browser, then try again, or paste the link below.':/NotFound|Devices/i.test(n)?'No camera found on this device. Paste the lecture link below instead.':'Could not start the camera. Paste the lecture link below instead.';return}
+ const v=$('vid');v.srcObject=SCANSTREAM;try{await v.play()}catch(e){}
+ $('scanhint').textContent='Point the camera at the lecture QR code';
+ try{if('BarcodeDetector' in window)SCANDET=new BarcodeDetector({formats:['qr_code']})}catch(e){SCANDET=null}
+ if(!SCANDET&&!(await loadJsQR()))$('scanhint').textContent='Camera is on, but this browser cannot read QR codes. Paste the lecture link below.';
+ if(!SCANCAN)SCANCAN=document.createElement('canvas');
+ SCANBUSY=false;clearInterval(SCANTIMER);SCANTIMER=setInterval(scanFrame,220)}
+function closeScan(){clearInterval(SCANTIMER);SCANTIMER=null;
+ try{if(SCANSTREAM)SCANSTREAM.getTracks().forEach(t=>t.stop())}catch(e){}
+ SCANSTREAM=null;const v=$('vid');if(v)v.srcObject=null;
+ $('scanov').className='hide';document.body.classList.remove('lock')}
+async function scanFrame(){if(SCANBUSY||!SCANSTREAM)return;const v=$('vid');if(!v||!v.videoWidth)return;
+ SCANBUSY=true;
+ try{const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);
+  SCANCAN.width=w;SCANCAN.height=h;const g=SCANCAN.getContext('2d',{willReadFrequently:true});g.drawImage(v,0,0,w,h);
+  let val=null;
+  if(SCANDET){try{const r=await SCANDET.detect(SCANCAN);if(r&&r.length)val=r[0].rawValue}catch(e){}}
+  if(!val&&window.jsQR){try{const im=g.getImageData(0,0,w,h);const q=window.jsQR(im.data,w,h,{inversionAttempts:'dontInvert'});if(q&&q.data)val=q.data}catch(e){}}
+  const tok=parseToken(val);
+  if(tok){SCANBUSY=false;closeScan();doScan(tok);return}
+ }catch(e){}
+ SCANBUSY=false}
+function pasteScan(){const t=parseToken($('spaste').value);if(!t){alert('That is not a lecture link. Copy the whole link your doctor sent.');return}$('spaste').value='';closeScan();doScan(t)}
+async function doScan(tok){const r0=$('res');r0.className='card hero';
+ r0.innerHTML='<b style="font-size:16px">Checking your location and device...</b>';
+ stab(1);scrollTo(0,0);
+ const pos=await getPos();const dev=await getDev(),fp=await getFp();
+ const rr=await sb.rpc('scan_attendance',{p_token:tok,p_device:dev,p_fp:fp,p_lat:pos?pos.lat:null,p_lng:pos?pos.lng:null,p_acc:pos?pos.acc:null});
+ if(rr.error){const e=needsSql(rr.error)?['Check-in needs the latest SQL update (p10). Ask Ibrahim to run it, then scan again.','التسجيل محتاج تحديث قاعدة البيانات (p10)، كلم إبراهيم وبعدين امسح تاني']:errMsg(rr.error.message);
+  r0.innerHTML='<b style="font-size:18px">Not recorded</b><div style="opacity:.95;font-size:14px;margin-top:4px">'+esc(e[0])+'</div><div dir=rtl style="opacity:.95;font-size:14px;margin-top:4px">'+esc(e[1])+'</div><button class="btn w" style="margin-top:12px" onclick=openScan()>Try again</button>'}
+ else{const d=rr.data||{};
+  r0.innerHTML='<b style="font-size:18px">Attendance recorded &#10003;</b><div style="font-size:14px;margin-top:4px">'+esc(d.course||'')+' &middot; '+(d.status=='late'?'Late':'Present')+'</div>'+(d.percent!=null?'<div style="margin-top:10px;font-size:15px">Your attendance in this subject: <b style="font-size:20px">'+d.percent+'%</b><div style="opacity:.9;font-size:13px;margin-top:2px">'+d.attended+' of '+Math.max(0,d.held-d.excused)+' lectures</div></div>':'')}}
 /* ---------- photos + profile ---------- */
 async function photoMap(paths){const m={};const list=[...new Set((paths||[]).filter(Boolean))];if(!list.length)return m;
  try{const {data}=await sb.storage.from('student-photos').createSignedUrls(list,3600);(data||[]).forEach(x=>{if(x&&x.signedUrl)m[x.path]=x.signedUrl})}catch(e){}
